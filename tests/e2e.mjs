@@ -1,0 +1,45 @@
+﻿// Test de bout en bout LOCAL. Base temporaire jetable, aucun SMTP, aucun email reel.
+// Usage: node tests/e2e.mjs
+import { spawn } from "node:child_process";
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import crypto from "node:crypto";
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rw-e2e-"));
+const port = 4999, base = `http://localhost:${port}`;
+const pwd = crypto.randomBytes(12).toString("hex"), email = "test-admin@example.invalid";
+const env = { ...process.env, PORT: String(port), ROYAL_DB_PATH: path.join(tmp, "db.sqlite"), ROYAL_UPLOADS_DIR: path.join(tmp, "up"), ROYAL_ADMIN_EMAIL: email, ROYAL_ADMIN_PASSWORD: pwd };
+for (const k of ["SMTP_HOST","SMTP_USER","SMTP_PASSWORD","SMTP_FROM","ROYAL_ORDERS_EMAIL","NODE_ENV"]) delete env[k];
+const srv = spawn(process.execPath, ["outputs/royalwear-admin/server.mjs"], { env, stdio: ["ignore","pipe","pipe"] });
+let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
+const hdr = { "Content-Type": "application/json", Origin: base };
+const j = async (p, o = {}) => { const r = await fetch(base + p, { ...o, headers: { ...hdr, ...(o.headers||{}) } }); let b = null; try { b = await r.json(); } catch {} return { r, b }; };
+try {
+  for (let i = 0; i < 50; i++) { try { await fetch(base + "/api/health"); break; } catch { await new Promise(r => setTimeout(r, 200)); } }
+  ok((await j("/api/health")).b?.ok, "health");
+  const bad = await j("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password: "wrong" }) });
+  ok(bad.r.status === 401, "mauvais mot de passe refuse");
+  const lg = await j("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password: pwd }) });
+  ok(lg.r.status === 200, "connexion admin");
+  const cookie = lg.r.headers.get("set-cookie").split(";")[0]; const A = { Cookie: cookie, "X-CSRF-Token": lg.b.csrfToken };
+  ok((await j("/api/admin/products", { method: "POST", body: "{}" })).r.status !== 201, "creation produit sans session refusee");
+  const empty = await j("/api/store/products"); ok(!(empty.b.products||[]).length, "catalogue vide au depart (aucune donnee fictive)");
+  const pr = await j("/api/admin/products", { method: "POST", headers: A, body: JSON.stringify({ name: "TEST produit", category: "clothing", price_fcfa: 10000, variants: [{ sku: "TEST-N-M", color: "Noir", size: "M", stock: 2, image_url: "https://example.invalid/a.jpg" }, { sku: "TEST-N-L", color: "Noir", size: "L", stock: 0 }] }) });
+  ok(pr.r.status === 201, "produit + variantes crees"); const vs = pr.b.product.variants, vM = vs.find(v => v.sku === "TEST-N-M");
+  await j("/api/admin/settings", { method: "PUT", headers: A, body: JSON.stringify({ settings: { shipping_fee_fcfa: 2000 } }) });
+  const order = (qty, key) => j("/api/orders", { method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify({ items: [{ variant_id: vM.id, quantity: qty }], customer: { name: "Client Test", email: "client@example.invalid", phone: "770000000" }, address: { street: "1 rue test", city: "Dakar" }, payment_method: "cash_on_delivery" }) });
+  ok((await order(3, "k0")).r.status === 409, "stock insuffisant refuse");
+  const o1 = await order(2, "k1"); ok(o1.r.status === 201 && o1.b.order.total_fcfa === 22000, "commande creee, total = 2x10000 + 2000 livraison");
+  ok((await order(2, "k1")).b?.duplicate === true, "idempotence (pas de doublon)");
+  ok((await order(1, "k2")).r.status === 409, "stock epuise apres commande");
+  const list = await j("/api/admin/orders", { headers: A }); const oid = list.b.orders[0].id;
+  const det = (await j("/api/admin/orders/" + oid, { headers: A })).b.order;
+  ok(det.items[0].sku === "TEST-N-M" && det.items[0].image_url, "admin: details article + photo + SKU");
+  const st = await j("/api/admin/orders/" + oid, { method: "PATCH", headers: A, body: JSON.stringify({ status: "Confirmed", note: "ok" }) });
+  ok(st.r.status === 200, "changement de statut");
+  const det2 = (await j("/api/admin/orders/" + oid, { headers: A })).b.order; ok(JSON.stringify(det2).includes("Confirmed") && JSON.stringify(det2).includes("Pending"), "historique de statut");
+  ok((await j("/api/admin/orders/" + oid, { method: "PATCH", headers: { Cookie: cookie }, body: JSON.stringify({ status: "Shipped" }) })).r.status === 403, "CSRF requis");
+  const ca = await j("/api/admin/orders/" + oid, { method: "PATCH", headers: A, body: JSON.stringify({ status: "Cancelled" }) });
+  const p2 = (await j("/api/admin/products", { headers: A })).b.products[0].variants.find(v => v.sku === "TEST-N-M");
+  ok(ca.r.status === 200 && p2.stock === 2, "annulation restitue le stock");
+  for (const p of ["/", "/admin/login", "/assets/royalwear-opening.mp4", "/store.js"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
+} catch (e) { console.error(e); fails++; }
+srv.kill(); await new Promise(r => setTimeout(r, 500)); fs.rmSync(tmp, { recursive: true, force: true });
+console.log(fails ? `${fails} ECHEC(S)` : "TOUT OK"); process.exit(fails ? 1 : 0);

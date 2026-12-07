@@ -33,3 +33,9 @@ Les secrets de production doivent rester dans le gestionnaire de secrets de l’
 
 Voir `outputs/royalwear-admin/README.md` pour les détails du serveur, des emails et des commandes.
 
+
+## Local rapide
+
+- Lancer : `.\start-local.ps1` (demande l'email et le mot de passe admin au premier demarrage).
+- Tester le parcours de commande sur une base jetable : `node tests/e2e.mjs` (aucun email envoye, aucune donnee conservee).
+- Deploiement : voir `DEPLOYMENT.md` (a faire plus tard).
