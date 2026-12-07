@@ -1,0 +1,25 @@
+# Generated data, databases, and local uploads
+work/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies and runtime output
+node_modules/
+*.log
+npm-debug.log*
+
+# Operating system / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
