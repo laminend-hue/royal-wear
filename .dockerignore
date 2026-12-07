@@ -1,0 +1,4 @@
+work/
+.git
+.env*
+node_modules
