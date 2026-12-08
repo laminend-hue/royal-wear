@@ -109,6 +109,41 @@ try {
   }
   for (const p of ["/assets/royalwear-opening.mp4", "/store.js", "/assets/emblem.png", "/assets/logo.jpg", "/assets/logo-transparent.png"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
   for (const p of ["/assets/hero-luxury.jpg", "/assets/royal-texture.jpg", "/assets/manifesto-luxury.jpg", "/assets/story-luxury.jpg"]) { const r = await fetch(base + p); ok(r.status === 200 && (r.headers.get("content-type") || "").includes("image/jpeg"), "GET " + p + " (image/jpeg)"); }
+  // Admin CRUD freedom tests
+  const reuse = await j("/api/admin/products", { method: "POST", headers: A, body: JSON.stringify({ name: "SKU Reutilise", category: "accessories", price_fcfa: 5000, variants: [{ sku: "M-BLK-41", color: "Noir", size: "", stock: 3, image_url: u2.url, gallery: [u2.url] }] }) });
+  ok(reuse.r.status === 201, "SKU retire reutilisable sur un autre produit");
+  const tOff = await j("/api/admin/products/" + reuse.b.product.id, { method: "PATCH", headers: A, body: JSON.stringify({ active: false }) });
+  const tListOff = (await j("/api/store/products")).b.products;
+  ok(tOff.r.status === 200 && tOff.b.product.variants.length === 1 && !tListOff.some(x => x.id === reuse.b.product.id), "PATCH desactive produit en gardant ses variantes");
+  const tOn = await j("/api/admin/products/" + reuse.b.product.id, { method: "PATCH", headers: A, body: JSON.stringify({ active: true }) });
+  const tListOn = (await j("/api/store/products")).b.products;
+  ok(tOn.r.status === 200 && tListOn.some(x => x.id === reuse.b.product.id), "PATCH reactive produit sur boutique");
+  const permDel = await j("/api/admin/products/" + reuse.b.product.id + "?permanent=1", { method: "DELETE", headers: A });
+  ok(permDel.r.status === 200 && !(await j("/api/admin/products", { headers: A })).b.products.some(x => x.id === reuse.b.product.id), "DELETE permanent=1 supprime produit definitivement");
+  const reopen = await j("/api/admin/orders/" + oid, { method: "PATCH", headers: A, body: JSON.stringify({ status: "Confirmed", note: "reouverture" }) });
+  const vAfterReopen = (await j("/api/admin/products", { headers: A })).b.products.find(x => x.name === "TEST produit").variants.find(v => v.sku === "TEST-N-M");
+  ok(reopen.r.status === 200 && vAfterReopen.stock === 0, "reouverture commande annulee re-deduit le stock");
+  const delOrd = await j("/api/admin/orders/" + oid, { method: "DELETE", headers: A });
+  const vAfterDelOrd = (await j("/api/admin/products", { headers: A })).b.products.find(x => x.name === "TEST produit").variants.find(v => v.sku === "TEST-N-M");
+  ok(delOrd.r.status === 200 && vAfterDelOrd.stock === 2, "suppression commande restitue le stock");
+  const delMsg = await j("/api/admin/messages/" + ms.b.messages[0].id, { method: "DELETE", headers: A });
+  ok(delMsg.r.status === 200 && (await j("/api/admin/messages", { headers: A })).b.messages.length === 0, "DELETE message supprime message");
+  const custs = (await j("/api/admin/customers", { headers: A })).b.customers;
+  const custWithOrder = custs.find(x => x.orders > 0);
+  const custFree = custs.find(x => x.orders === 0);
+  const patchCust = await j("/api/admin/customers/" + custFree.id, { method: "PATCH", headers: A, body: JSON.stringify({ name: "Client Modifie", phone: "779999999" }) });
+  ok(patchCust.r.status === 200 && patchCust.b.customer.name === "Client Modifie", "PATCH client modifie fiche client");
+  ok((await j("/api/admin/customers/" + custWithOrder.id, { method: "DELETE", headers: A })).r.status === 409, "DELETE client avec commande refuse (409)");
+  ok((await j("/api/admin/customers/" + custFree.id, { method: "DELETE", headers: A })).r.status === 200, "DELETE client sans commande OK");
+  const pwd2 = "NewAdminPass99";
+  ok((await j("/api/auth/change-password", { method: "POST", headers: A, body: JSON.stringify({ currentPassword: pwd, newPassword: pwd2 }) })).r.status === 200, "changement mot de passe admin");
+  ok((await j("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password: pwd }) })).r.status === 401, "ancien mot de passe refuse");
+  const lg2 = await j("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password: pwd2 }) });
+  ok(lg2.r.status === 200, "connexion avec nouveau mot de passe OK");
+  const A2 = { Cookie: lg2.r.headers.get("set-cookie").split(";")[0], "X-CSRF-Token": lg2.b.csrfToken };
+  ok((await j("/api/admin/analytics", { method: "DELETE", headers: A2 })).r.status === 200, "DELETE analytics reinitialise stats");
+  const ov2 = (await j("/api/admin/overview", { headers: A2 })).b.analytics;
+  ok(ov2.total_visits === 0 && ov2.unconverted_carts_count === 0, "analytics bien a zero apres reset");
 } catch (e) { console.error(e); fails++; }
 srv.kill(); await new Promise(r => setTimeout(r, 500)); fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `${fails} ECHEC(S)` : "TOUT OK"); process.exit(fails ? 1 : 0);
