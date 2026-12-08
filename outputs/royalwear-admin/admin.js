@@ -145,7 +145,10 @@ $("#login-form").addEventListener("submit", async function (e) {
       resetToken = null;
       $("#login-email").closest("label").classList.remove("hidden");
       $("#forgot-link").classList.remove("hidden");
+      $("#login-password").removeAttribute("minlength");
+      $("#login-password").autocomplete = "current-password";
       $(".login-card h1").textContent = "Connexion admin.";
+      $(".subcopy").textContent = "Connectez-vous à l’espace de gestion sécurisé.";
       $("#login-form button[type=submit]").firstChild.textContent = "Connexion ";
       return;
     }
@@ -547,11 +550,18 @@ async function showOrder(id) {
     };
     x.querySelector("#ask-info").onclick = async function () {
       showModalError(x, "");
+      var noteVal = x.querySelector("#order-note").value.trim();
+      if (noteVal.length < 3) {
+        return showModalError(x, "Saisissez le message dans « Note / message client » avant d’envoyer.");
+      }
+      var btn = this;
+      btn.disabled = true;
       try {
-        await api("/api/admin/orders", { method: "POST", body: JSON.stringify({ orderId: id, message: x.querySelector("#order-note").value }) });
-        toast("Demande d’information traitée");
-        x.remove();
+        await api("/api/admin/orders", { method: "POST", body: JSON.stringify({ orderId: id, message: noteVal }) });
+        toast("Email envoyé à " + o.customer_email);
+        showOrder(id);
       } catch (e) {
+        btn.disabled = false;
         showModalError(x, e.message);
       }
     };
