@@ -144,6 +144,13 @@ try {
   ok((await j("/api/admin/analytics", { method: "DELETE", headers: A2 })).r.status === 200, "DELETE analytics reinitialise stats");
   const ov2 = (await j("/api/admin/overview", { headers: A2 })).b.analytics;
   ok(ov2.total_visits === 0 && ov2.unconverted_carts_count === 0, "analytics bien a zero apres reset");
+  const saveSmtp = await j("/api/admin/emails/smtp", { method: "PUT", headers: A2, body: JSON.stringify({ smtp_host: "smtp.example.invalid", smtp_port: 465, smtp_user: "shop@example.invalid", smtp_password: "secret-app-password", smtp_from: "shop@example.invalid", smtp_from_name: "ROYAL WEAR" }) });
+  const getEm = await j("/api/admin/emails", { headers: A2 });
+  ok(saveSmtp.r.status === 200 && saveSmtp.b.configured === true && getEm.b.smtp.password_set === true && !getEm.b.smtp.password && !getEm.b.smtp.smtp_password && Array.isArray(getEm.b.logs) && getEm.b.logs.length > 0, "SMTP sauvegarde sans exposer mot de passe + logs d'envois presents");
+  const anyOrd = (await j("/api/admin/orders", { headers: A2 })).b.orders[0];
+  const resendRes = await j("/api/admin/orders/" + anyOrd.id + "/resend-email", { method: "POST", headers: A2, body: "{}" });
+  const ordLogs = (await j("/api/admin/orders/" + anyOrd.id, { headers: A2 })).b.order.email_logs;
+  ok(resendRes.r.status === 502 && Array.isArray(ordLogs) && ordLogs.length >= 2, "resend-email trace chaque tentative dans email_logs");
 } catch (e) { console.error(e); fails++; }
 srv.kill(); await new Promise(r => setTimeout(r, 500)); fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `${fails} ECHEC(S)` : "TOUT OK"); process.exit(fails ? 1 : 0);

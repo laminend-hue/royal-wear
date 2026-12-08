@@ -482,24 +482,33 @@ async function showOrder(id) {
       + '<div class="field-row"><label class="field">Adresse (rue)<input id="order-street" value="' + esc(a.street || "") + '"></label><label class="field">Zone de livraison<input id="order-zone" value="' + esc(a.zone || "") + '"></label></div>'
       + '<div class="field-row"><label class="field">Ville<input id="order-city" value="' + esc(a.city || "") + '"></label><label class="field">Note / message client<input id="order-note" placeholder="Message facultatif pour le client"></label></div>'
       + '<div id="modal-error" class="modal-error" role="alert"></div>'
-      + '<div class="toolbar"><button class="btn lime" id="save-order">Enregistrer</button><button class="btn" id="ask-info">Demander des informations</button>'
+      + '<div class="toolbar">'
+      + (o.status === "Pending" ? '<button class="btn lime" id="quick-confirm-order">✓ Valider la commande & envoyer l’email</button>' : "")
+      + '<button class="btn ' + (o.status === "Pending" ? "dark" : "lime") + '" id="save-order">Enregistrer</button>'
+      + '<button class="btn" id="resend-order-email">Renvoyer l’email</button>'
+      + '<button class="btn" id="ask-info">Demander des informations</button>'
       + (isOwnerOrAdmin() ? '<button class="btn danger toolbar-spacer" id="delete-order">Supprimer la commande</button>' : "")
       + "</div>"
-      + '<div class="micro">Historique des statuts</div>'
+      + '<div class="micro" style="margin-top:8px">Emails envoyés pour cette commande</div>'
+      + ((o.email_logs && o.email_logs.length)
+        ? o.email_logs.map(function (el) {
+          return '<p class="subcell">' + (el.status === "sent" ? '<span class="status confirmed">Envoyé</span>' : '<span class="status cancelled">Échec</span>') + " · <b>" + esc(el.subject) + "</b> → " + esc(el.recipient) + " · " + new Date(el.created_at).toLocaleString("fr-FR") + (el.error ? " (" + esc(el.error) + ")" : "") + "</p>";
+        }).join("")
+        : '<p class="subcell">Aucun email enregistré pour cette commande.</p>')
+      + '<div class="micro" style="margin-top:10px">Historique des statuts</div>'
       + o.history.map(function (h) {
         return '<p class="subcell">' + esc(h.old_status ? statusLabel(h.old_status) : "Nouvelle") + " → " + esc(statusLabel(h.new_status)) + " · " + new Date(h.created_at).toLocaleString("fr-FR") + " " + esc(h.note) + "</p>";
       }).join("")
     );
     x.querySelector("#order-payment-status").value = o.payment_status;
-    x.querySelector("#save-order").onclick = async function () {
+    async function submitOrderUpdate(forcedStatus, btn) {
       showModalError(x, "");
-      var btn = this;
-      btn.disabled = true;
+      if (btn) btn.disabled = true;
       try {
-        await api("/api/admin/orders/" + encodeURIComponent(id), {
+        var res = await api("/api/admin/orders/" + encodeURIComponent(id), {
           method: "PATCH",
           body: JSON.stringify({
-            status: x.querySelector("#order-new-status").value,
+            status: forcedStatus || x.querySelector("#order-new-status").value,
             payment_status: x.querySelector("#order-payment-status").value,
             note: x.querySelector("#order-note").value,
             address: {
@@ -511,8 +520,26 @@ async function showOrder(id) {
           }),
         });
         x.remove();
-        toast("Commande mise à jour");
+        var em = res.emails;
+        toast(em ? (em.customer ? "Commande mise à jour · Email envoyé à " + o.customer_email : "Commande mise à jour · Email non envoyé (" + (em.error || "SMTP non configuré") + ")") : "Commande mise à jour");
         openPage(currentPage);
+      } catch (e) {
+        if (btn) btn.disabled = false;
+        showModalError(x, e.message);
+      }
+    }
+    if (x.querySelector("#quick-confirm-order")) {
+      x.querySelector("#quick-confirm-order").onclick = function () { submitOrderUpdate("Confirmed", this); };
+    }
+    x.querySelector("#save-order").onclick = function () { submitOrderUpdate(null, this); };
+    x.querySelector("#resend-order-email").onclick = async function () {
+      showModalError(x, "");
+      var btn = this;
+      btn.disabled = true;
+      try {
+        await api("/api/admin/orders/" + encodeURIComponent(id) + "/resend-email", { method: "POST", body: "{}" });
+        toast("Email envoyé à " + o.customer_email);
+        showOrder(id);
       } catch (e) {
         btn.disabled = false;
         showModalError(x, e.message);
@@ -925,16 +952,86 @@ async function customersPage(c) {
 }
 
 async function emailsPage(c) {
-  var d = await api("/api/admin/emails");
-  c.innerHTML = head("Modèles d’emails", "Personnalisez librement tous les messages automatiques.")
-    + '<div class="panel"><p>' + (d.configured ? '<span class="status delivered">SMTP connecté</span>' : '<span class="status pending">SMTP non configuré</span>') + "</p>"
-    + d.templates.map(function (t) {
-      return '<div class="panel-title"><h3>' + esc(emailKeyLabel(t.key)) + ' <small>(' + esc(t.key) + ')</small></h3></div>'
-        + '<label class="field">Objet<input class="email-subject" data-key="' + esc(t.key) + '" value="' + esc(t.subject) + '"></label>'
-        + '<label class="field">Message<textarea class="email-body" data-key="' + esc(t.key) + '">' + esc(t.body) + '</textarea><span class="hint">Variables disponibles : {{number}}, {{total}}, {{note}}</span></label>';
-    }).join("")
-    + '<button class="btn lime" id="save-emails">Enregistrer les modèles</button></div>';
+  var d = await api("/api/admin/emails"), sm = d.smtp || {}, logs = d.logs || [];
+  var userMail = (currentUserInfo && currentUserInfo.email) || "";
+  var logsHtml = logs.length
+    ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Commande</th><th>Destinataire</th><th>Sujet</th><th>Statut</th><th>Détail</th></tr></thead><tbody>'
+      + logs.map(function (l) {
+        return "<tr><td>" + new Date(l.created_at).toLocaleString("fr-FR") + "</td><td>" + esc(l.order_number || l.template_key) + "</td><td>" + esc(l.recipient) + "</td><td>" + esc(l.subject) + "</td><td>"
+          + (l.status === "sent" ? '<span class="status confirmed">Envoyé</span>' : '<span class="status cancelled">Échec</span>')
+          + '</td><td class="subcell" style="margin:0">' + esc(l.error || "OK") + "</td></tr>";
+      }).join("") + "</tbody></table></div>"
+    : '<div class="empty">Aucun envoi d’email enregistré pour le moment.</div>';
 
+  c.innerHTML = head("Emails & SMTP", "Configurez l’envoi automatique sur l’adresse des acheteurs (à chaque commande et à la validation).")
+    + '<div class="panel"><div class="panel-title"><h3>Configuration SMTP (envoi réel aux acheteurs)</h3><div>'
+    + (d.configured ? '<span class="status delivered">SMTP connecté</span>' : '<span class="status pending">SMTP non configuré</span>')
+    + ' <button type="button" class="btn sm" id="fill-gmail">Pré-remplir Gmail</button></div></div>'
+    + '<p class="subcell" style="margin:0 0 12px">Avec Gmail, activez la validation en 2 étapes sur votre compte Google puis créez un <b>Mot de passe d’application</b> (16 caractères, sans espaces).</p>'
+    + '<div class="field-row"><label class="field">Serveur SMTP<input id="smtp-host" value="' + esc(sm.host || "") + '" placeholder="ex. smtp.gmail.com"></label><label class="field">Port (465 SSL ou 587 STARTTLS)<input id="smtp-port" type="number" min="1" max="65535" value="' + esc(sm.port || 465) + '"></label></div>'
+    + '<div class="field-row"><label class="field">Email de connexion (SMTP User)<input id="smtp-user" type="email" value="' + esc(sm.user || "") + '" placeholder="ex. boutique@gmail.com"></label><label class="field">Mot de passe d’application SMTP<input id="smtp-pass" type="password" placeholder="' + (sm.password_set ? "Déjà enregistré — laisser vide pour conserver" : "Mot de passe d’application (16 car.)") + '"></label></div>'
+    + '<div class="field-row"><label class="field">Email expéditeur<input id="smtp-from" type="email" value="' + esc(sm.from || "") + '" placeholder="ex. boutique@gmail.com"></label><label class="field">Nom affiché<input id="smtp-from-name" value="' + esc(sm.from_name || "ROYAL WEAR") + '"></label></div>'
+    + '<div class="toolbar"><button type="button" class="btn lime" id="save-smtp">Enregistrer la configuration SMTP</button>'
+    + '<input id="test-email-to" type="email" value="' + esc(userMail) + '" placeholder="Email de test" style="max-width:250px">'
+    + '<button type="button" class="btn dark" id="send-test-email">Envoyer un email de test</button></div>'
+    + '<div id="smtp-test-msg" class="subcell" role="status"></div></div>'
+    + '<div class="panel"><div class="panel-title"><h3>Modèles automatiques (reçu, validation, livraison…)</h3></div>'
+    + d.templates.map(function (t) {
+      return '<div class="panel-title"><h3>' + esc(emailKeyLabel(t.key)) + " <small>(" + esc(t.key) + ")</small></h3></div>"
+        + '<label class="field">Objet<input class="email-subject" data-key="' + esc(t.key) + '" value="' + esc(t.subject) + '"></label>'
+        + '<label class="field">Message<textarea class="email-body" data-key="' + esc(t.key) + '">' + esc(t.body) + '</textarea><span class="hint">Variables disponibles : {{number}}, {{total}}, {{subtotal}}, {{shipping}}, {{customer_name}}, {{items}}, {{address}}, {{payment_method}}, {{note}}</span></label>';
+    }).join("")
+    + '<button class="btn lime" id="save-emails">Enregistrer les modèles</button></div>'
+    + '<div class="panel"><div class="panel-title"><h3>Historique des envois d’emails</h3><small>30 DERNIERS</small></div>' + logsHtml + "</div>";
+
+  $("#fill-gmail").onclick = function () {
+    $("#smtp-host").value = "smtp.gmail.com";
+    $("#smtp-port").value = "465";
+    if (!$("#smtp-user").value && userMail) $("#smtp-user").value = userMail;
+    if (!$("#smtp-from").value && $("#smtp-user").value) $("#smtp-from").value = $("#smtp-user").value;
+    toast("Paramètres Gmail pré-remplis — ajoutez votre mot de passe d’application");
+  };
+  $("#save-smtp").onclick = async function () {
+    var msg = $("#smtp-test-msg");
+    msg.textContent = "";
+    try {
+      var res = await api("/api/admin/emails/smtp", {
+        method: "PUT",
+        body: JSON.stringify({
+          smtp_host: $("#smtp-host").value.trim(),
+          smtp_port: Number($("#smtp-port").value || 465),
+          smtp_user: $("#smtp-user").value.trim(),
+          smtp_password: $("#smtp-pass").value,
+          smtp_from: ($("#smtp-from").value || $("#smtp-user").value).trim(),
+          smtp_from_name: $("#smtp-from-name").value.trim() || "ROYAL WEAR",
+        }),
+      });
+      toast(res.configured ? "Configuration SMTP enregistrée et active" : "SMTP enregistré (mot de passe manquant)");
+      emailsPage(c);
+    } catch (e) {
+      msg.style.color = "#b84135";
+      msg.textContent = e.message;
+      toast(e.message);
+    }
+  };
+  $("#send-test-email").onclick = async function () {
+    var btn = this, msg = $("#smtp-test-msg");
+    btn.disabled = true;
+    msg.style.color = "#77776e";
+    msg.textContent = "Envoi du test SMTP…";
+    try {
+      var r = await api("/api/admin/emails/test", { method: "POST", body: JSON.stringify({ to: $("#test-email-to").value.trim() }) });
+      msg.style.color = "#506e1e";
+      msg.textContent = "Email de test envoyé avec succès à " + r.to;
+      toast("Email de test envoyé");
+      setTimeout(function () { if (currentPage === "emails") emailsPage(c); }, 400);
+    } catch (e) {
+      btn.disabled = false;
+      msg.style.color = "#b84135";
+      msg.textContent = e.message;
+      toast(e.message);
+    }
+  };
   $("#save-emails").onclick = async function () {
     var keys = $$(".email-subject").map(function (x) { return x.dataset.key; });
     var templates = keys.map(function (k) {
