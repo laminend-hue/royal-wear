@@ -77,3 +77,4 @@ tbody tr:hover{background:#f7fbe9}
 .dashboard-brand-word{letter-spacing:-.12em}
 @media(max-width:620px){.sidebar{padding:12px}.side-link:hover{transform:none}.side-link.active:before{display:none}.login-card h1{font-size:46px}.stat strong{font-size:26px}.topbar{height:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.login-art:after{z-index:0}.login-art>span{z-index:2}
