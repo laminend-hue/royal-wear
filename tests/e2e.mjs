@@ -108,6 +108,7 @@ try {
     ok(r.status === 200 && csp.includes("fonts.googleapis.com") && csp.includes("fonts.gstatic.com"), "CSP Google Fonts OK sur " + p);
   }
   for (const p of ["/assets/royalwear-opening.mp4", "/store.js", "/assets/emblem.png", "/assets/logo.jpg", "/assets/logo-transparent.png"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
+  for (const p of ["/assets/hero-luxury.jpg", "/assets/royal-texture.jpg", "/assets/manifesto-luxury.jpg", "/assets/story-luxury.jpg"]) { const r = await fetch(base + p); ok(r.status === 200 && (r.headers.get("content-type") || "").includes("image/jpeg"), "GET " + p + " (image/jpeg)"); }
 } catch (e) { console.error(e); fails++; }
 srv.kill(); await new Promise(r => setTimeout(r, 500)); fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `${fails} ECHEC(S)` : "TOUT OK"); process.exit(fails ? 1 : 0);
