@@ -7,3 +7,73 @@
 .order-item-line{align-items:center;gap:13px}.order-item-photo{width:62px;height:74px;flex:0 0 62px;display:block;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px}.empty-photo{display:grid;place-items:center;color:#96968c;font:9px var(--mono);letter-spacing:.08em}.order-item-copy{flex:1;min-width:0}.order-item-copy>b{font-size:11px}
 @media(max-width:620px){.order-item-photo{width:52px;height:64px;flex-basis:52px}.order-item-line{gap:9px}}
 
+
+/* ===== ROYAL WEAR admin v2 : meme univers que la boutique (ivoire, encre, citron, Manrope + DM Mono) ===== */
+:root{--ink:#12120f;--bg:#f6f6f1;--line:rgba(18,18,15,.12);--lime:#c4ef62;--shadow:0 18px 52px rgba(19,19,14,.07);--ease:cubic-bezier(.16,1,.3,1)}
+body{font-size:14px;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 500px at 85% -10%,#c4ef6226,transparent 60%),var(--bg);background-attachment:fixed}
+::selection{background:var(--lime);color:var(--ink)}
+@keyframes rwUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rwPulse{0%,100%{box-shadow:0 0 0 0 #a9dc5588}50%{box-shadow:0 0 0 6px transparent}}
+/* connexion */
+.login-screen{background:#fbfbf9}
+.login-card{animation:rwUp .9s var(--ease) both}
+.login-card h1{font-size:clamp(46px,5.4vw,72px);line-height:.95;letter-spacing:-.075em;margin:14px 0 10px}
+.login-card .subcopy{font-size:13px;margin-bottom:30px}
+.login-card label{font:500 9px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.login-card input{font:500 15px var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);padding:15px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;transition:border-color .25s,box-shadow .25s}
+.login-card input:hover{border-color:rgba(18,18,15,.3)}
+.login-card .primary{border-radius:999px;padding:17px 22px;font-size:12px;letter-spacing:.06em;transition:transform .35s var(--ease),background .25s,box-shadow .35s}
+.login-card .primary:hover{background:var(--ink);transform:translateY(-2px);box-shadow:0 14px 30px rgba(18,18,15,.22)}
+.login-card .primary span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--lime);color:var(--ink);font-size:12px}
+.login-card .text-button{float:right;margin-top:-4px}
+.login-art{background:#f1f1ea}
+.login-art>span{animation:rwUp 1.2s .15s var(--ease) both;text-shadow:0 30px 60px rgba(18,18,15,.08)}
+.login-art:after{content:"";position:absolute;width:38vmin;height:38vmin;border-radius:50%;right:12%;top:8%;background:radial-gradient(circle,#c4ef6299,transparent 68%);filter:blur(10px);pointer-events:none}
+/* navigation laterale */
+.sidebar{background:linear-gradient(180deg,#171714,#0e0e0c);padding:30px 16px}
+.sidebar .admin-mark{font-size:22px;padding:0 12px 30px}
+.sidebar .admin-mark i{color:#8d8d82}
+.side-link{position:relative;height:44px;border-radius:10px;transition:background .25s,color .25s,transform .3s var(--ease)}
+.side-link:hover{transform:translateX(3px);background:#23231f}
+.side-link.active{background:#262621;box-shadow:inset 0 0 0 1px #34342d}
+.side-link.active:before{left:-16px;width:4px;height:22px;background:var(--lime)}
+.side-link.active{color:var(--lime)}
+.side-link b{background:var(--lime);font-weight:500}
+.online-dot{animation:rwPulse 2.2s infinite}
+/* barre haute et contenu */
+.topbar{background:#fbfbf9cc;backdrop-filter:blur(18px) saturate(1.3);height:72px}
+.topbar b{font-size:13px;letter-spacing:-.01em}
+.profile{padding:5px 14px 5px 5px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.profile-avatar{width:30px;height:30px}
+.content{animation:rwUp .7s var(--ease) both}
+.page-head h1{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.07em;line-height:1}
+.page-head p{font-size:12px}
+.stat,.panel,.dashboard-brand{border-radius:16px;border-color:var(--line);box-shadow:var(--shadow);background:#fff}
+.stat{transition:transform .4s var(--ease),box-shadow .4s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 24px 60px rgba(19,19,14,.1)}
+.stat strong{font-size:32px;letter-spacing:-.06em}
+.stat .micro{font-size:9px}
+.panel-title h3{font-size:14px;letter-spacing:-.02em}
+/* tableaux */
+th{font-size:9px;padding:12px 12px;background:#fafaf6}
+td{font-size:12px;padding:15px 12px}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#f7fbe9}
+.status{font-size:9px;padding:6px 11px;letter-spacing:.04em}
+/* boutons et champs */
+.btn{border-radius:999px;padding:10px 16px;font-size:11px;transition:transform .3s var(--ease),border-color .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.dark:hover{background:#34342e}
+.btn.lime:hover{background:#d3f57f}
+.toolbar input,.toolbar select{height:40px;border-radius:999px;font-size:12px;padding:0 15px}
+.field input,.field textarea,.field select{border-radius:12px;font-size:13px;border-color:var(--line)}
+.field input:focus,.field textarea:focus,.field select:focus,.toolbar input:focus,.toolbar select:focus{outline:0;border-color:#8ca83b;box-shadow:0 0 0 4px #c4ef6244}
+/* fenetres */
+.modal-backdrop{background:#12120f80;backdrop-filter:blur(6px)}
+.modal{border-radius:20px;box-shadow:0 40px 100px rgba(0,0,0,.28);animation:rwUp .5s var(--ease) both}
+.modal-head h2{font-size:24px}
+.order-line{border-radius:12px;background:#f8f8f3;font-size:12px}
+.toast{border-radius:999px;font-size:12px;padding:13px 22px;background:var(--ink);border:1px solid #34342d}
+.dashboard-brand-word{letter-spacing:-.12em}
+@media(max-width:620px){.sidebar{padding:12px}.side-link:hover{transform:none}.side-link.active:before{display:none}.login-card h1{font-size:46px}.stat strong{font-size:26px}.topbar{height:56px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
