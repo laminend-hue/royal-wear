@@ -21,6 +21,8 @@ try {
   const cookie = lg.r.headers.get("set-cookie").split(";")[0]; const A = { Cookie: cookie, "X-CSRF-Token": lg.b.csrfToken };
   ok((await j("/api/admin/products", { method: "POST", body: "{}" })).r.status !== 201, "creation produit sans session refusee");
   const empty = await j("/api/store/products"); ok(!(empty.b.products||[]).length, "catalogue vide au depart (aucune donnee fictive)");
+  const ov0 = (await j("/api/admin/overview", { headers: A })).b;
+  ok(ov0.analytics && ov0.analytics.total_visits === 0 && ov0.analytics.unique_visitors === 0 && ov0.analytics.product_views === 0 && ov0.analytics.unconverted_carts_count === 0, "analytics demarre a zero");
   const pr = await j("/api/admin/products", { method: "POST", headers: A, body: JSON.stringify({ name: "TEST produit", category: "clothing", price_fcfa: 10000, variants: [{ sku: "TEST-N-M", color: "Noir", size: "M", stock: 2, image_url: "https://example.invalid/a.jpg" }, { sku: "TEST-N-L", color: "Noir", size: "L", stock: 0 }] }) });
   ok(pr.r.status === 201, "produit + variantes crees"); const vs = pr.b.product.variants, vM = vs.find(v => v.sku === "TEST-N-M");
   await j("/api/admin/settings", { method: "PUT", headers: A, body: JSON.stringify({ settings: { shipping_fee_fcfa: 2000 } }) });
@@ -77,6 +79,27 @@ try {
   await j("/api/admin/settings", { method: "PUT", headers: A, body: JSON.stringify({ settings: { delivery_zones: [], shipping_fee_fcfa: 2500 } }) });
   const fallbackZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-fb" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z2", email: "z2@example.invalid", phone: "771112234" }, address: { street: "Rue 2", city: "Dakar" }, payment_method: "cash_on_delivery" }) });
   ok(fallbackZone.r.status === 201 && fallbackZone.b.order.total_fcfa === 15000 + 2500, "sans zone, fallback sur shipping_fee_fcfa");
+  const ev = (body) => j("/api/analytics/event", { method: "POST", body: JSON.stringify(body) });
+  ok((await ev({ visitor_id: "x", type: "page_view" })).r.status === 400, "evenement analytics visitor_id invalide refuse");
+  ok((await ev({ visitor_id: "visitor-alpha-0001", type: "hack" })).r.status === 400, "type analytics invalide refuse");
+  await ev({ visitor_id: "visitor-alpha-0001", type: "page_view" });
+  await ev({ visitor_id: "visitor-alpha-0001", type: "product_view", product_id: mp.b.product.id });
+  await ev({ visitor_id: "visitor-alpha-0001", type: "add_to_cart", product_id: mp.b.product.id, cart: [{ variant_id: noir.id, quantity: 2 }] });
+  await ev({ visitor_id: "visitor-alpha-0001", type: "checkout_start", cart: [{ variant_id: noir.id, quantity: 2 }] });
+  await ev({ visitor_id: "visitor-beta-0002", type: "page_view" });
+  await ev({ visitor_id: "visitor-beta-0002", type: "product_view", product_id: mp.b.product.id });
+  await ev({ visitor_id: "visitor-beta-0002", type: "add_to_cart", product_id: mp.b.product.id, cart: [{ variant_id: noir.id, quantity: 1 }] });
+  const ordBeta = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "beta-1" }, body: JSON.stringify({ visitor_id: "visitor-beta-0002", items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Beta", email: "beta@example.invalid", phone: "772223344" }, address: { street: "Rue B", city: "Dakar" }, payment_method: "cash_on_delivery" }) });
+  ok(ordBeta.r.status === 201, "commande visiteur beta enregistree");
+  await ev({ visitor_id: "visitor-gamma-0003", type: "page_view" });
+  await ev({ visitor_id: "visitor-gamma-0003", type: "add_to_cart", product_id: mp.b.product.id, cart: [{ variant_id: noir.id, quantity: 1 }] });
+  await ev({ visitor_id: "visitor-gamma-0003", type: "cart_sync", cart: [] });
+  const ov1 = (await j("/api/admin/overview", { headers: A })).b.analytics;
+  ok(ov1.total_visits === 3 && ov1.unique_visitors === 3, "compteur visites et visiteurs uniques exact (3/3)");
+  ok(ov1.product_views === 2 && ov1.add_to_cart_events === 3 && ov1.checkout_starts === 1, "compteurs vues produits, ajouts panier et debuts commande exacts");
+  ok(ov1.unconverted_carts_count === 1 && ov1.recent_unconverted_carts.length === 1 && ov1.recent_unconverted_carts[0].subtotal_fcfa === 30000, "seul le panier non finalise du visiteur 1 apparait (30000 FCFA)");
+  ok(ov1.top_viewed_products.length >= 1 && ov1.top_viewed_products[0].views === 2, "produits les plus vus remonte bien TEST multi");
+  ok(ov1.conversion_rate > 0, "taux de conversion calcule > 0");
   const cssRes = await fetch(base + "/admin/admin.css");
   ok(cssRes.status === 200 && (cssRes.headers.get("content-type") || "").includes("text/css"), "GET /admin/admin.css sert bien du CSS");
   for (const p of ["/", "/admin/login"]) {
