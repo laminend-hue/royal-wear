@@ -45,7 +45,25 @@ try {
   const ms = await j("/api/admin/messages", { headers: A }); ok(ms.b.messages.length === 1 && ms.b.unread === 1, "message visible dans l'admin (non lu)");
   await j("/api/admin/messages/" + ms.b.messages[0].id, { method: "PATCH", headers: A, body: JSON.stringify({ status: "read" }) });
   ok((await j("/api/admin/messages", { headers: A })).b.unread === 0, "marquer comme lu");
-  ok((await j("/api/admin/messages")).r.status === 401 || (await j("/api/admin/messages")).r.status === 403, "messages non accessibles sans session");  for (const p of ["/", "/admin/login", "/assets/royalwear-opening.mp4", "/store.js"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
+  ok((await j("/api/admin/messages")).r.status === 401 || (await j("/api/admin/messages")).r.status === 403, "messages non accessibles sans session");  // multi-couleurs, plusieurs photos par couleur, promo, retrait de variante
+  const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000001e221bc330000000049454e44ae426082", "hex");
+  const up = async () => (await fetch(base + "/api/admin/uploads", { method: "POST", headers: { "Content-Type": "image/png", Origin: base, Cookie: cookie, "X-CSRF-Token": lg.b.csrfToken }, body: png })).json();
+  const u1 = await up(), u2 = await up(), u3 = await up(); ok(u1.url && u2.url && u3.url, "upload de plusieurs photos");
+  ok((await fetch(base + u1.url)).status === 200, "photo uploadee servie par le serveur");
+  const mp = await j("/api/admin/products", { method: "POST", headers: A, body: JSON.stringify({ name: "TEST multi", category: "sneakers", price_fcfa: 20000, promo_fcfa: 15000, variants: [
+    { sku: "M-BLK-40", color: "Noir", size: "40", stock: 5, image_url: u1.url, gallery: [u1.url, u2.url] },
+    { sku: "M-BLK-41", color: "Noir", size: "41", stock: 5, image_url: u1.url, gallery: [u1.url, u2.url] },
+    { sku: "M-WHT-40", color: "Blanc", size: "40", stock: 3, image_url: u3.url, gallery: [u3.url] }] }) });
+  ok(mp.r.status === 201, "produit multi-couleurs cree");
+  const sp = (await j("/api/store/products")).b.products.find(p => p.name === "TEST multi");
+  const noir = sp.variants.find(v => v.sku === "M-BLK-40"), blanc = sp.variants.find(v => v.sku === "M-WHT-40");
+  ok(noir.gallery.length === 2 && blanc.gallery.length === 1 && noir.gallery[0] !== blanc.gallery[0], "boutique: galerie differente par couleur");
+  ok(noir.unit_price_fcfa === 15000, "boutique: prix promo applique");
+  const op = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "promo1" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 2 }], customer: { name: "C", email: "c@example.invalid", phone: "1" }, address: { street: "s", city: "Dakar" } }) });
+  ok(op.b.order.total_fcfa === 30000 + 2000, "commande: prix promo + livraison");
+  const upd = await j("/api/admin/products/" + mp.b.product.id, { method: "PUT", headers: A, body: JSON.stringify({ name: "TEST multi", category: "sneakers", price_fcfa: 20000, promo_fcfa: 15000, active: true, variants: [{ sku: "M-BLK-40", color: "Noir", size: "40", stock: 9, image_url: u1.url, gallery: [u1.url] }] }) });
+  const sp2 = (await j("/api/store/products")).b.products.find(p => p.name === "TEST multi");
+  ok(upd.r.status === 200 && sp2.variants.filter(v => v.active).length === 1 && sp2.variants.find(v => v.active).stock === 9, "modification: variante retiree masquee, stock mis a jour");  for (const p of ["/", "/admin/login", "/assets/royalwear-opening.mp4", "/store.js"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
 } catch (e) { console.error(e); fails++; }
 srv.kill(); await new Promise(r => setTimeout(r, 500)); fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `${fails} ECHEC(S)` : "TOUT OK"); process.exit(fails ? 1 : 0);
