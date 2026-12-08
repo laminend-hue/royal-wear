@@ -63,7 +63,28 @@ try {
   ok(op.b.order.total_fcfa === 30000 + 2000, "commande: prix promo + livraison");
   const upd = await j("/api/admin/products/" + mp.b.product.id, { method: "PUT", headers: A, body: JSON.stringify({ name: "TEST multi", category: "sneakers", price_fcfa: 20000, promo_fcfa: 15000, active: true, variants: [{ sku: "M-BLK-40", color: "Noir", size: "40", stock: 9, image_url: u1.url, gallery: [u1.url] }] }) });
   const sp2 = (await j("/api/store/products")).b.products.find(p => p.name === "TEST multi");
-  ok(upd.r.status === 200 && sp2.variants.filter(v => v.active).length === 1 && sp2.variants.find(v => v.active).stock === 9, "modification: variante retiree masquee, stock mis a jour");  for (const p of ["/", "/admin/login", "/assets/royalwear-opening.mp4", "/store.js"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
+  ok(upd.r.status === 200 && sp2.variants.length === 1 && sp2.variants[0].stock === 9, "modification: variante retiree masquee sur boutique, stock mis a jour");
+  const badPromo = await j("/api/admin/products", { method: "POST", headers: A, body: JSON.stringify({ name: "BadPromo", category: "clothing", price_fcfa: 10000, promo_fcfa: 12000, variants: [{ sku: "BP-1", color: "Noir", size: "M", stock: 1 }] }) });
+  ok(badPromo.r.status === 400, "promo >= prix de base refusee");
+  const inact = await j("/api/admin/products", { method: "POST", headers: A, body: JSON.stringify({ name: "Brouillon", category: "clothing", price_fcfa: 10000, active: false, variants: [{ sku: "DR-1", color: "Noir", size: "M", stock: 1 }] }) });
+  ok(inact.r.status === 201 && !(await j("/api/store/products")).b.products.some(p => p.name === "Brouillon"), "produit inactif cree reste masque de la boutique");
+  ok(!!(await j("/api/admin/overview", { headers: A })).b.latest[0]?.id, "overview.latest inclut id commande");
+  await j("/api/admin/settings", { method: "PUT", headers: A, body: JSON.stringify({ settings: { delivery_zones: [{ name: "Dakar Plateau", fee_fcfa: 1500 }, { name: "Almadies", fee_fcfa: 3000 }] } }) });
+  const badZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-bad" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z", email: "z@example.invalid", phone: "771112233" }, address: { street: "Rue 1", city: "Dakar", zone: "Inconnue" }, payment_method: "cash_on_delivery" }) });
+  ok(badZone.r.status === 400, "zone de livraison invalide refusee");
+  const okZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-ok" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z", email: "z@example.invalid", phone: "771112233" }, address: { street: "Rue 1", city: "Dakar", zone: "Almadies" }, payment_method: "cash_on_delivery" }) });
+  ok(okZone.r.status === 201 && okZone.b.order.total_fcfa === 15000 + 3000, "zone de livraison applique son tarif");
+  await j("/api/admin/settings", { method: "PUT", headers: A, body: JSON.stringify({ settings: { delivery_zones: [], shipping_fee_fcfa: 2500 } }) });
+  const fallbackZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-fb" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z2", email: "z2@example.invalid", phone: "771112234" }, address: { street: "Rue 2", city: "Dakar" }, payment_method: "cash_on_delivery" }) });
+  ok(fallbackZone.r.status === 201 && fallbackZone.b.order.total_fcfa === 15000 + 2500, "sans zone, fallback sur shipping_fee_fcfa");
+  const cssRes = await fetch(base + "/admin/admin.css");
+  ok(cssRes.status === 200 && (cssRes.headers.get("content-type") || "").includes("text/css"), "GET /admin/admin.css sert bien du CSS");
+  for (const p of ["/", "/admin/login"]) {
+    const r = await fetch(base + p);
+    const csp = r.headers.get("content-security-policy") || "";
+    ok(r.status === 200 && csp.includes("fonts.googleapis.com") && csp.includes("fonts.gstatic.com"), "CSP Google Fonts OK sur " + p);
+  }
+  for (const p of ["/assets/royalwear-opening.mp4", "/store.js", "/assets/emblem.png", "/assets/logo.jpg", "/assets/logo-transparent.png"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
 } catch (e) { console.error(e); fails++; }
 srv.kill(); await new Promise(r => setTimeout(r, 500)); fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `${fails} ECHEC(S)` : "TOUT OK"); process.exit(fails ? 1 : 0);
