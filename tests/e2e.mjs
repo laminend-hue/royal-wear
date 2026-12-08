@@ -1,4 +1,4 @@
-﻿// Test de bout en bout LOCAL. Base temporaire jetable, aucun SMTP, aucun email reel.
+// Test de bout en bout LOCAL. Base temporaire jetable, aucun SMTP, aucun email reel.
 // Usage: node tests/e2e.mjs
 import { spawn } from "node:child_process";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import crypto from "node:crypto";
@@ -39,7 +39,13 @@ try {
   const ca = await j("/api/admin/orders/" + oid, { method: "PATCH", headers: A, body: JSON.stringify({ status: "Cancelled" }) });
   const p2 = (await j("/api/admin/products", { headers: A })).b.products[0].variants.find(v => v.sku === "TEST-N-M");
   ok(ca.r.status === 200 && p2.stock === 2, "annulation restitue le stock");
-  for (const p of ["/", "/admin/login", "/assets/royalwear-opening.mp4", "/store.js"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
+  const pub = await j("/api/store/products"); ok((pub.b.products||[]).some(p => p.name === "TEST produit"), "produit admin visible sur la boutique");
+  ok((await j("/api/contact", { method: "POST", body: JSON.stringify({ name: "Visiteur", email: "v@example.invalid", message: "Bonjour test" }) })).r.status === 201, "message de contact envoye depuis la boutique");
+  ok((await j("/api/contact", { method: "POST", body: JSON.stringify({ name: "", email: "x", message: "" }) })).r.status === 400, "message invalide refuse");
+  const ms = await j("/api/admin/messages", { headers: A }); ok(ms.b.messages.length === 1 && ms.b.unread === 1, "message visible dans l'admin (non lu)");
+  await j("/api/admin/messages/" + ms.b.messages[0].id, { method: "PATCH", headers: A, body: JSON.stringify({ status: "read" }) });
+  ok((await j("/api/admin/messages", { headers: A })).b.unread === 0, "marquer comme lu");
+  ok((await j("/api/admin/messages")).r.status === 401 || (await j("/api/admin/messages")).r.status === 403, "messages non accessibles sans session");  for (const p of ["/", "/admin/login", "/assets/royalwear-opening.mp4", "/store.js"]) { const r = await fetch(base + p); ok(r.status === 200, "GET " + p); }
 } catch (e) { console.error(e); fails++; }
 srv.kill(); await new Promise(r => setTimeout(r, 500)); fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `${fails} ECHEC(S)` : "TOUT OK"); process.exit(fails ? 1 : 0);
