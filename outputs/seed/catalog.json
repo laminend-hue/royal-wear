@@ -1,0 +1,1241 @@
+{
+  "exported_at": "2026-12-09T00:50:06.976Z",
+  "products": [
+    {
+      "id": "c0a676d8-af7c-427c-963b-e447d945abb9",
+      "name": "T-shirt Manches Longues Acne Studios 1996",
+      "category": "clothing",
+      "description": "T-shirt à manches longues Acne Studios Stockholm 1996 en maille gris métallisé.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:32.103Z",
+      "updated_at": "2026-12-08T20:26:39.867Z",
+      "variants": [
+        {
+          "id": "3d21ce9d-5172-4394-aeb5-56f010b066bf",
+          "sku": "RW-ACNE-1996-GR-L",
+          "color": "Gris",
+          "size": "L",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/110890e3-4213-4020-bc69-50376da536ec.jpg",
+          "gallery": [
+            "/uploads/110890e3-4213-4020-bc69-50376da536ec.jpg"
+          ]
+        },
+        {
+          "id": "9b520eb4-e949-4097-b0b4-753e07d1c14c",
+          "sku": "RW-ACNE-1996-GR-M",
+          "color": "Gris",
+          "size": "M",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/110890e3-4213-4020-bc69-50376da536ec.jpg",
+          "gallery": [
+            "/uploads/110890e3-4213-4020-bc69-50376da536ec.jpg"
+          ]
+        },
+        {
+          "id": "3ae487b6-c4c7-41d9-b6fc-8b3cb0f6e182",
+          "sku": "RW-ACNE-1996-GR-S",
+          "color": "Gris",
+          "size": "S",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/110890e3-4213-4020-bc69-50376da536ec.jpg",
+          "gallery": [
+            "/uploads/110890e3-4213-4020-bc69-50376da536ec.jpg"
+          ]
+        },
+        {
+          "id": "5ee17f03-dd02-4f91-9fe1-195abdc01a94",
+          "sku": "RW-ACNE-1996-GR-XL",
+          "color": "Gris",
+          "size": "XL",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/110890e3-4213-4020-bc69-50376da536ec.jpg",
+          "gallery": [
+            "/uploads/110890e3-4213-4020-bc69-50376da536ec.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6a8af465-33f5-453d-a0ab-34c74da6bca4",
+      "name": "Pull Louis Vuitton Monogram Dégradé",
+      "category": "clothing",
+      "description": "Pull col rond Louis Vuitton en maille grise rehaussé du motif Monogram en dégradé blanc.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:33.103Z",
+      "updated_at": "2026-12-08T20:26:39.867Z",
+      "variants": [
+        {
+          "id": "622cb9de-64f9-43c5-b230-7cf4fa1a8449",
+          "sku": "RW-LV-PULL-GR-L",
+          "color": "Gris",
+          "size": "L",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/d9bd1f96-7156-485b-b574-7fb987743509.jpg",
+          "gallery": [
+            "/uploads/d9bd1f96-7156-485b-b574-7fb987743509.jpg"
+          ]
+        },
+        {
+          "id": "d85bbdcb-e9b4-4037-9a69-d714d352f61a",
+          "sku": "RW-LV-PULL-GR-M",
+          "color": "Gris",
+          "size": "M",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/d9bd1f96-7156-485b-b574-7fb987743509.jpg",
+          "gallery": [
+            "/uploads/d9bd1f96-7156-485b-b574-7fb987743509.jpg"
+          ]
+        },
+        {
+          "id": "53cd27ed-2aa7-4bf1-bd6b-a17c91d1ba08",
+          "sku": "RW-LV-PULL-GR-S",
+          "color": "Gris",
+          "size": "S",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/d9bd1f96-7156-485b-b574-7fb987743509.jpg",
+          "gallery": [
+            "/uploads/d9bd1f96-7156-485b-b574-7fb987743509.jpg"
+          ]
+        },
+        {
+          "id": "a85a2b04-e1f6-4573-8752-034c9c4d1eb9",
+          "sku": "RW-LV-PULL-GR-XL",
+          "color": "Gris",
+          "size": "XL",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/d9bd1f96-7156-485b-b574-7fb987743509.jpg",
+          "gallery": [
+            "/uploads/d9bd1f96-7156-485b-b574-7fb987743509.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ecf7de0c-410f-4b0a-baa6-6cb8d0621788",
+      "name": "Hoodie Enfants Riches Déprimés",
+      "category": "clothing",
+      "description": "Sweat à capuche oversize Enfants Riches Déprimés gris chiné à finition usée signature.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:34.103Z",
+      "updated_at": "2026-12-08T20:22:34.103Z",
+      "variants": [
+        {
+          "id": "4ceed806-9c4f-4d03-a08e-d500803a0b29",
+          "sku": "RW-ERD-HD-GR-L",
+          "color": "Gris",
+          "size": "L",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/de05cf6d-a665-4076-acde-581f7cf0cd3c.jpg",
+          "gallery": [
+            "/uploads/de05cf6d-a665-4076-acde-581f7cf0cd3c.jpg"
+          ]
+        },
+        {
+          "id": "36d81880-d9df-4779-9df5-b479fed4efef",
+          "sku": "RW-ERD-HD-GR-M",
+          "color": "Gris",
+          "size": "M",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/de05cf6d-a665-4076-acde-581f7cf0cd3c.jpg",
+          "gallery": [
+            "/uploads/de05cf6d-a665-4076-acde-581f7cf0cd3c.jpg"
+          ]
+        },
+        {
+          "id": "24e91258-2736-4446-9e52-4bb7b512535c",
+          "sku": "RW-ERD-HD-GR-S",
+          "color": "Gris",
+          "size": "S",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/de05cf6d-a665-4076-acde-581f7cf0cd3c.jpg",
+          "gallery": [
+            "/uploads/de05cf6d-a665-4076-acde-581f7cf0cd3c.jpg"
+          ]
+        },
+        {
+          "id": "d76760fd-54e0-470b-9d66-636d8d4078ee",
+          "sku": "RW-ERD-HD-GR-XL",
+          "color": "Gris",
+          "size": "XL",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/de05cf6d-a665-4076-acde-581f7cf0cd3c.jpg",
+          "gallery": [
+            "/uploads/de05cf6d-a665-4076-acde-581f7cf0cd3c.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0388312a-b9c9-49bb-99dc-1a7efbd4fae9",
+      "name": "Hoodie Zippé Louis Vuitton",
+      "category": "clothing",
+      "description": "Hoodie zippé Louis Vuitton bleu marine avec fermeture dorée gravée et cordons ornés de perles.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:35.103Z",
+      "updated_at": "2026-12-08T20:22:35.103Z",
+      "variants": [
+        {
+          "id": "fb43bb3a-e3fd-4f28-b617-7e21771887e3",
+          "sku": "RW-LV-ZIP-BM-L",
+          "color": "Bleu Marine",
+          "size": "L",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg",
+          "gallery": [
+            "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg"
+          ]
+        },
+        {
+          "id": "6c1a0af8-372f-4975-93de-c78c8fbfca03",
+          "sku": "RW-LV-ZIP-BM-M",
+          "color": "Bleu Marine",
+          "size": "M",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg",
+          "gallery": [
+            "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg"
+          ]
+        },
+        {
+          "id": "8dc0dde6-e0cc-44c2-bf54-c7936fc0298e",
+          "sku": "RW-LV-ZIP-BM-S",
+          "color": "Bleu Marine",
+          "size": "S",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg",
+          "gallery": [
+            "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg"
+          ]
+        },
+        {
+          "id": "6f3982ba-5cef-4911-9b03-6e3051b74cdd",
+          "sku": "RW-LV-ZIP-BM-XL",
+          "color": "Bleu Marine",
+          "size": "XL",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg",
+          "gallery": [
+            "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce0e83b6-c265-47f9-a1ea-4d4f4b6b8909",
+      "name": "Rolex Datejust Cadran Vert",
+      "category": "watches",
+      "description": "Montre Rolex Oyster Perpetual Datejust en acier, lunette cannelée, bracelet Jubilee et cadran vert menthe.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:36.103Z",
+      "updated_at": "2026-12-08T20:22:36.103Z",
+      "variants": [
+        {
+          "id": "6d8b7bb5-a7b7-4e25-8eeb-c05d034a89ec",
+          "sku": "RW-RLX-DJ-VERT",
+          "color": "Vert",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/77ce7722-bd4f-45b3-bc67-7d523bdc6d51.jpg",
+          "gallery": [
+            "/uploads/77ce7722-bd4f-45b3-bc67-7d523bdc6d51.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2bc1ba80-e7fa-443b-85bc-5d169cad8899",
+      "name": "Rolex Datejust Cadran Argent",
+      "category": "watches",
+      "description": "Montre Rolex Oyster Perpetual Datejust en acier, lunette cannelée, bracelet Jubilee et cadran argent soleillé.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:37.103Z",
+      "updated_at": "2026-12-08T20:22:37.103Z",
+      "variants": [
+        {
+          "id": "1e35d53e-37a1-4b3c-9a83-b2d761de1338",
+          "sku": "RW-RLX-DJ-ARG",
+          "color": "Argent",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/36aa0e06-550a-4178-9bf4-e6c2cd5cb0b7.jpg",
+          "gallery": [
+            "/uploads/36aa0e06-550a-4178-9bf4-e6c2cd5cb0b7.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "18dce069-0bec-4ef2-908e-4be60d63ba3b",
+      "name": "Rolex Datejust 36 Bleu Romain",
+      "category": "watches",
+      "description": "Montre Rolex Oyster Perpetual Datejust en acier, lunette cannelée, bracelet Jubilee et cadran bleu profond à chiffres romains.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:38.103Z",
+      "updated_at": "2026-12-08T20:22:38.103Z",
+      "variants": [
+        {
+          "id": "296faf90-2f73-4c4d-af38-8c5d5bac69cb",
+          "sku": "RW-RLX-DJ36-BLEU",
+          "color": "Bleu",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/4023080e-8a93-4112-9260-cc369b7c3d52.jpg",
+          "gallery": [
+            "/uploads/4023080e-8a93-4112-9260-cc369b7c3d52.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20d08ce4-2b12-428d-9d63-833e12096d83",
+      "name": "Rolex Datejust 41 Bleu Azur",
+      "category": "watches",
+      "description": "Montre Rolex Oyster Perpetual Datejust 41 en acier, lunette cannelée, bracelet Jubilee et cadran bleu azur à chiffres romains.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:39.103Z",
+      "updated_at": "2026-12-08T20:22:39.103Z",
+      "variants": [
+        {
+          "id": "3574d0a8-25c8-4ba5-8a3a-696edfad2e2b",
+          "sku": "RW-RLX-DJ41-AZUR",
+          "color": "Bleu",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/fe44ba83-4977-4c42-ba86-fdb89557d3c3.jpg",
+          "gallery": [
+            "/uploads/fe44ba83-4977-4c42-ba86-fdb89557d3c3.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "578d58a6-d4d0-42ea-953a-720af0ce8cd1",
+      "name": "Sac Louis Vuitton Speedy P9 Jaune",
+      "category": "accessories",
+      "description": "Sac Speedy P9 Bandoulière Louis Vuitton en cuir grainé jaune Monogram avec poignées et porte-adresse en cuir naturel.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:40.103Z",
+      "updated_at": "2026-12-08T20:22:40.103Z",
+      "variants": [
+        {
+          "id": "47bafb65-987b-423f-be75-49a8d69b5963",
+          "sku": "RW-LV-SPEEDY-JAUNE",
+          "color": "Jaune",
+          "size": "",
+          "stock": 4,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/6ae8308c-5edd-42ad-8d68-e60959d8be06.jpg",
+          "gallery": [
+            "/uploads/6ae8308c-5edd-42ad-8d68-e60959d8be06.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "88e6f192-36c4-439d-9b15-d6b5c2c7c4a9",
+      "name": "Sac Louis Vuitton Keepall 25 Turquoise",
+      "category": "accessories",
+      "description": "Sac Keepall Bandoulière 25 Louis Vuitton en cuir Monogram embossé turquoise avec garnitures métalliques noires.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:41.103Z",
+      "updated_at": "2026-12-08T20:22:41.103Z",
+      "variants": [
+        {
+          "id": "4cb4beff-3a8d-4b80-ad02-827dbc86364b",
+          "sku": "RW-LV-KEEPALL-TURQ",
+          "color": "Bleu",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/a84a69ef-f16e-4bc0-811b-fda2725bc139.jpg",
+          "gallery": [
+            "/uploads/a84a69ef-f16e-4bc0-811b-fda2725bc139.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d54f4765-453a-4d05-b65b-22e74a6d1c47",
+      "name": "Bracelet Fred Force 10",
+      "category": "accessories",
+      "description": "Bracelet Fred Force 10 à câble tressé interchangeable et manille polie finition argentée. Disponible en 3 coloris.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:42.103Z",
+      "updated_at": "2026-12-08T20:22:42.103Z",
+      "variants": [
+        {
+          "id": "d9b3cbbb-3de8-4b62-8ee8-59b92caeb196",
+          "sku": "RW-FRED-F10-ARG",
+          "color": "Argent",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/ef22b4f7-a692-41d9-868f-ca6f33f2a2cc.jpg",
+          "gallery": [
+            "/uploads/ef22b4f7-a692-41d9-868f-ca6f33f2a2cc.jpg"
+          ]
+        },
+        {
+          "id": "88b5a6b6-59d7-482d-926d-bb05935026ff",
+          "sku": "RW-FRED-F10-BLEU",
+          "color": "Bleu",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/c66d2da7-1d60-43a4-8821-d921cc04c9b1.jpg",
+          "gallery": [
+            "/uploads/c66d2da7-1d60-43a4-8821-d921cc04c9b1.jpg"
+          ]
+        },
+        {
+          "id": "1ccfba76-4650-465e-88a3-d5712b5e6a2f",
+          "sku": "RW-FRED-F10-MARINE",
+          "color": "Bleu Marine",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/2e89f9b2-4d2b-4434-946d-8511387580c6.jpg",
+          "gallery": [
+            "/uploads/2e89f9b2-4d2b-4434-946d-8511387580c6.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f3f1ab9e-b8e6-4363-9e3c-0087b75f49c8",
+      "name": "Sac à Dos Dior Oblique Noir",
+      "category": "accessories",
+      "description": "Sac à dos Dior Rider en jacquard Dior Oblique noir avec détails cuir ton sur ton et fermetures argentées.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:43.103Z",
+      "updated_at": "2026-12-08T20:26:39.867Z",
+      "variants": [
+        {
+          "id": "37a5c50b-502a-4c48-bb19-3ccb8d5748e2",
+          "sku": "RW-DIOR-RIDER-NOIR",
+          "color": "Noir",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/f126b4a9-5859-4378-bd3f-904ec7150901.jpg",
+          "gallery": [
+            "/uploads/f126b4a9-5859-4378-bd3f-904ec7150901.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "48bbae23-cf52-4f30-97dc-e8c0c70bef31",
+      "name": "Sac à Dos Louis Vuitton Discovery Blanc",
+      "category": "accessories",
+      "description": "Sac à dos Louis Vuitton Discovery en toile Monogram et cuir blanc avec finitions contrastées noires.",
+      "price_fcfa": 100000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T20:22:44.103Z",
+      "updated_at": "2026-12-08T20:22:44.103Z",
+      "variants": [
+        {
+          "id": "b10c25dd-256c-4df1-bb20-b62d52c35e08",
+          "sku": "RW-LV-DISC-BLANC",
+          "color": "Blanc",
+          "size": "",
+          "stock": 5,
+          "price_fcfa": 100000,
+          "image_url": "/uploads/834bafdd-f9a0-4eaa-afad-83d692554d2f.jpg",
+          "gallery": [
+            "/uploads/834bafdd-f9a0-4eaa-afad-83d692554d2f.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aac6a17f-b777-4af6-8cda-8d2fb3106ca0",
+      "name": "Prada America’s Cup Marron Bronze",
+      "category": "sneakers",
+      "description": "Sneakers Prada America’s Cup en cuir verni marron bronze métallisé et maille technique ton sur ton, signature PRADA rouge sur la languette et semelle sculptée noire.",
+      "price_fcfa": 85000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T23:19:57.401Z",
+      "updated_at": "2026-12-08T23:19:57.401Z",
+      "variants": [
+        {
+          "id": "daac31d6-d492-4e50-89b0-d6a4592e728a",
+          "sku": "RW-PRADA-MARRON-39",
+          "color": "Marron",
+          "size": "39",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg",
+          "gallery": [
+            "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg"
+          ]
+        },
+        {
+          "id": "4bf02d75-9e39-4031-b051-447b259450bb",
+          "sku": "RW-PRADA-MARRON-40",
+          "color": "Marron",
+          "size": "40",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg",
+          "gallery": [
+            "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg"
+          ]
+        },
+        {
+          "id": "4aaf89b5-462b-4c7d-83d4-a4d4a6e546bb",
+          "sku": "RW-PRADA-MARRON-41",
+          "color": "Marron",
+          "size": "41",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg",
+          "gallery": [
+            "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg"
+          ]
+        },
+        {
+          "id": "47c3e825-8140-4bd9-be0f-dc4935715f4e",
+          "sku": "RW-PRADA-MARRON-42",
+          "color": "Marron",
+          "size": "42",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg",
+          "gallery": [
+            "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg"
+          ]
+        },
+        {
+          "id": "5c22d5a9-d3ef-492e-b6bc-89eb7102c3e0",
+          "sku": "RW-PRADA-MARRON-43",
+          "color": "Marron",
+          "size": "43",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg",
+          "gallery": [
+            "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg"
+          ]
+        },
+        {
+          "id": "b2ff1ef3-b688-4ed3-b3e5-df56bdd8e19d",
+          "sku": "RW-PRADA-MARRON-44",
+          "color": "Marron",
+          "size": "44",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg",
+          "gallery": [
+            "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg"
+          ]
+        },
+        {
+          "id": "4830a538-54b8-49ac-babd-ee708540b8e0",
+          "sku": "RW-PRADA-MARRON-45",
+          "color": "Marron",
+          "size": "45",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg",
+          "gallery": [
+            "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg"
+          ]
+        },
+        {
+          "id": "085e5cbf-cd6c-4587-91a9-3a294dd7037f",
+          "sku": "RW-PRADA-MARRON-46",
+          "color": "Marron",
+          "size": "46",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg",
+          "gallery": [
+            "/uploads/7098ddca-7550-4c9a-a47a-ee3784b19f82.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5dd47c1f-58d7-4cf8-9abb-6614fed1f943",
+      "name": "Prada America’s Cup Bleu Gris",
+      "category": "sneakers",
+      "description": "Sneakers Prada America’s Cup en cuir verni gris métallisé et maille technique bleu marine, signature PRADA rouge sur la languette et semelle sculptée noire.",
+      "price_fcfa": 85000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T23:19:58.401Z",
+      "updated_at": "2026-12-08T23:19:58.401Z",
+      "variants": [
+        {
+          "id": "860fd3ed-8f2a-428c-90d4-cf8ecbc78feb",
+          "sku": "RW-PRADA-BLEUGRIS-39",
+          "color": "Bleu Gris",
+          "size": "39",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg",
+          "gallery": [
+            "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg"
+          ]
+        },
+        {
+          "id": "7a5fb502-f818-48c4-99ec-6f76fa1f00bc",
+          "sku": "RW-PRADA-BLEUGRIS-40",
+          "color": "Bleu Gris",
+          "size": "40",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg",
+          "gallery": [
+            "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg"
+          ]
+        },
+        {
+          "id": "afeb26fc-4e35-434c-b99f-b7aff03be739",
+          "sku": "RW-PRADA-BLEUGRIS-41",
+          "color": "Bleu Gris",
+          "size": "41",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg",
+          "gallery": [
+            "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg"
+          ]
+        },
+        {
+          "id": "cc24d947-fb8a-46dd-a953-eb819e4d2603",
+          "sku": "RW-PRADA-BLEUGRIS-42",
+          "color": "Bleu Gris",
+          "size": "42",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg",
+          "gallery": [
+            "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg"
+          ]
+        },
+        {
+          "id": "5cb1223d-30c9-46ef-affe-2cf08510b178",
+          "sku": "RW-PRADA-BLEUGRIS-43",
+          "color": "Bleu Gris",
+          "size": "43",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg",
+          "gallery": [
+            "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg"
+          ]
+        },
+        {
+          "id": "74effd16-9e5b-46a1-b78e-8558903a6e56",
+          "sku": "RW-PRADA-BLEUGRIS-44",
+          "color": "Bleu Gris",
+          "size": "44",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg",
+          "gallery": [
+            "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg"
+          ]
+        },
+        {
+          "id": "6e42e53c-bdb8-4fa9-9a48-3f5a41bc3500",
+          "sku": "RW-PRADA-BLEUGRIS-45",
+          "color": "Bleu Gris",
+          "size": "45",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg",
+          "gallery": [
+            "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg"
+          ]
+        },
+        {
+          "id": "1b6b7122-c3f5-4bc2-b6fe-42bdfd099b60",
+          "sku": "RW-PRADA-BLEUGRIS-46",
+          "color": "Bleu Gris",
+          "size": "46",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg",
+          "gallery": [
+            "/uploads/c0b866a0-ada8-4b20-8b79-484f7bfb2a58.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "72f4e37b-403e-49a7-9b29-291d083880a1",
+      "name": "Prada America’s Cup Rouge",
+      "category": "sneakers",
+      "description": "Sneakers Prada America’s Cup en cuir verni rouge éclatant et maille technique gris clair, lacets blancs et semelle sculptée blanche.",
+      "price_fcfa": 85000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T23:19:59.401Z",
+      "updated_at": "2026-12-08T23:19:59.401Z",
+      "variants": [
+        {
+          "id": "fe3d2b74-0795-45ef-96cd-9096de5621e2",
+          "sku": "RW-PRADA-ROUGE-39",
+          "color": "Rouge",
+          "size": "39",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg",
+          "gallery": [
+            "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg"
+          ]
+        },
+        {
+          "id": "4d14581a-780b-4f6b-83bc-6b2c57312f4c",
+          "sku": "RW-PRADA-ROUGE-40",
+          "color": "Rouge",
+          "size": "40",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg",
+          "gallery": [
+            "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg"
+          ]
+        },
+        {
+          "id": "d86d3d7b-f1b0-4193-aa5c-3239e5179dc1",
+          "sku": "RW-PRADA-ROUGE-41",
+          "color": "Rouge",
+          "size": "41",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg",
+          "gallery": [
+            "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg"
+          ]
+        },
+        {
+          "id": "cfe0acd5-631f-469f-a67a-dceff97a7ff6",
+          "sku": "RW-PRADA-ROUGE-42",
+          "color": "Rouge",
+          "size": "42",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg",
+          "gallery": [
+            "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg"
+          ]
+        },
+        {
+          "id": "c510c491-582d-4e66-8c0c-768464092bc2",
+          "sku": "RW-PRADA-ROUGE-43",
+          "color": "Rouge",
+          "size": "43",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg",
+          "gallery": [
+            "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg"
+          ]
+        },
+        {
+          "id": "0b8973f9-e1e3-43ed-9b0f-27e568e46053",
+          "sku": "RW-PRADA-ROUGE-44",
+          "color": "Rouge",
+          "size": "44",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg",
+          "gallery": [
+            "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg"
+          ]
+        },
+        {
+          "id": "28620cd2-a50e-4a5d-825c-338e2a676fa4",
+          "sku": "RW-PRADA-ROUGE-45",
+          "color": "Rouge",
+          "size": "45",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg",
+          "gallery": [
+            "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg"
+          ]
+        },
+        {
+          "id": "4de9aeab-e583-4d72-a1b1-f7194311f602",
+          "sku": "RW-PRADA-ROUGE-46",
+          "color": "Rouge",
+          "size": "46",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg",
+          "gallery": [
+            "/uploads/85e2ebdc-d342-47f7-b136-6326281e08b2.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "826eb4c9-bdd2-44ed-b507-e5c3546a214f",
+      "name": "Prada America’s Cup Vert Olive",
+      "category": "sneakers",
+      "description": "Sneakers Prada America’s Cup en cuir verni vert olive et maille technique gris clair, lacets blancs et semelle sculptée blanche.",
+      "price_fcfa": 85000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T23:20:00.401Z",
+      "updated_at": "2026-12-08T23:20:00.401Z",
+      "variants": [
+        {
+          "id": "db005b60-4a33-4d51-961f-0ea5be032127",
+          "sku": "RW-PRADA-VERT-39",
+          "color": "Vert",
+          "size": "39",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg",
+          "gallery": [
+            "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg"
+          ]
+        },
+        {
+          "id": "1df09fbd-22b1-4965-9a10-e904fb58d72c",
+          "sku": "RW-PRADA-VERT-40",
+          "color": "Vert",
+          "size": "40",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg",
+          "gallery": [
+            "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg"
+          ]
+        },
+        {
+          "id": "8dc8f7bb-fefc-4ef0-91ae-07a4889c92f5",
+          "sku": "RW-PRADA-VERT-41",
+          "color": "Vert",
+          "size": "41",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg",
+          "gallery": [
+            "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg"
+          ]
+        },
+        {
+          "id": "a55ef958-3c0a-4698-8160-8d9ee00188c9",
+          "sku": "RW-PRADA-VERT-42",
+          "color": "Vert",
+          "size": "42",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg",
+          "gallery": [
+            "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg"
+          ]
+        },
+        {
+          "id": "9ba20ce5-c3b3-4d3d-ab7c-dd4dd31df02c",
+          "sku": "RW-PRADA-VERT-43",
+          "color": "Vert",
+          "size": "43",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg",
+          "gallery": [
+            "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg"
+          ]
+        },
+        {
+          "id": "bb11a260-54fe-407b-a99e-8fd11a700f4d",
+          "sku": "RW-PRADA-VERT-44",
+          "color": "Vert",
+          "size": "44",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg",
+          "gallery": [
+            "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg"
+          ]
+        },
+        {
+          "id": "9b627e3c-fb0f-4419-871f-8f0f73fd0e50",
+          "sku": "RW-PRADA-VERT-45",
+          "color": "Vert",
+          "size": "45",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg",
+          "gallery": [
+            "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg"
+          ]
+        },
+        {
+          "id": "9abb76c1-7eb0-48e5-9a92-4267746f1404",
+          "sku": "RW-PRADA-VERT-46",
+          "color": "Vert",
+          "size": "46",
+          "stock": 5,
+          "price_fcfa": 85000,
+          "image_url": "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg",
+          "gallery": [
+            "/uploads/3b83f9e8-b47b-4376-961a-4dd1b33036a8.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a91d8af8-7d99-482b-b83c-07b507bbcdc7",
+      "name": "Prada America’s Cup Noir",
+      "category": "sneakers",
+      "description": "Sneakers Prada America’s Cup intégralement noires en cuir verni et maille technique, bande PRADA rouge signature sur la languette et semelle noire.",
+      "price_fcfa": 75000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T23:20:01.401Z",
+      "updated_at": "2026-12-08T23:20:01.401Z",
+      "variants": [
+        {
+          "id": "990a8bd8-f137-4f8c-b283-55a72ab2c6a1",
+          "sku": "RW-PRADA-NOIR-39",
+          "color": "Noir",
+          "size": "39",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg",
+          "gallery": [
+            "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg"
+          ]
+        },
+        {
+          "id": "d3d3879a-a217-419b-9ccd-bdeb57b3915c",
+          "sku": "RW-PRADA-NOIR-40",
+          "color": "Noir",
+          "size": "40",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg",
+          "gallery": [
+            "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg"
+          ]
+        },
+        {
+          "id": "ec72407c-1e0b-49f2-8a67-aba21ae95914",
+          "sku": "RW-PRADA-NOIR-41",
+          "color": "Noir",
+          "size": "41",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg",
+          "gallery": [
+            "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg"
+          ]
+        },
+        {
+          "id": "73d8ba70-5aab-415e-b8c9-d862f5656a0f",
+          "sku": "RW-PRADA-NOIR-42",
+          "color": "Noir",
+          "size": "42",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg",
+          "gallery": [
+            "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg"
+          ]
+        },
+        {
+          "id": "bcc3c45b-cb7f-4cd0-a4c6-7049ffe845ef",
+          "sku": "RW-PRADA-NOIR-43",
+          "color": "Noir",
+          "size": "43",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg",
+          "gallery": [
+            "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg"
+          ]
+        },
+        {
+          "id": "20622fc2-6d9b-416d-8a7d-9551f11b637c",
+          "sku": "RW-PRADA-NOIR-44",
+          "color": "Noir",
+          "size": "44",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg",
+          "gallery": [
+            "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg"
+          ]
+        },
+        {
+          "id": "272f63db-8c44-4f8d-ab90-067dbeb71899",
+          "sku": "RW-PRADA-NOIR-45",
+          "color": "Noir",
+          "size": "45",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg",
+          "gallery": [
+            "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg"
+          ]
+        },
+        {
+          "id": "9d76d905-fead-432e-b89c-2a945b26f002",
+          "sku": "RW-PRADA-NOIR-46",
+          "color": "Noir",
+          "size": "46",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg",
+          "gallery": [
+            "/uploads/b298ab32-ea97-4d7c-9f1f-02c8a4563f97.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2b42c1b2-b260-4e11-b414-b507257cc678",
+      "name": "Prada America’s Cup Bleu Marine & Blanc",
+      "category": "sneakers",
+      "description": "Sneakers Prada America’s Cup en cuir verni bleu marine profond et maille technique gris clair, lacets blancs et semelle sculptée blanche.",
+      "price_fcfa": 75000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T23:20:02.401Z",
+      "updated_at": "2026-12-08T23:20:02.401Z",
+      "variants": [
+        {
+          "id": "b523e90d-e055-495b-9ff4-20b66f211e5f",
+          "sku": "RW-PRADA-MARINE-39",
+          "color": "Bleu Marine",
+          "size": "39",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg",
+          "gallery": [
+            "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg"
+          ]
+        },
+        {
+          "id": "beca19bc-c67a-4906-beae-509c4f5dc6e8",
+          "sku": "RW-PRADA-MARINE-40",
+          "color": "Bleu Marine",
+          "size": "40",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg",
+          "gallery": [
+            "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg"
+          ]
+        },
+        {
+          "id": "1f196d6b-f1fe-4496-9b2d-491357773ec6",
+          "sku": "RW-PRADA-MARINE-41",
+          "color": "Bleu Marine",
+          "size": "41",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg",
+          "gallery": [
+            "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg"
+          ]
+        },
+        {
+          "id": "8afc34d3-a2a7-459f-8f83-70aa55b3cdbd",
+          "sku": "RW-PRADA-MARINE-42",
+          "color": "Bleu Marine",
+          "size": "42",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg",
+          "gallery": [
+            "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg"
+          ]
+        },
+        {
+          "id": "a7cf374b-59c8-4e71-8d31-81242128a2c1",
+          "sku": "RW-PRADA-MARINE-43",
+          "color": "Bleu Marine",
+          "size": "43",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg",
+          "gallery": [
+            "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg"
+          ]
+        },
+        {
+          "id": "f6f31be0-85e9-4dc6-862d-aaa6ece1c6e6",
+          "sku": "RW-PRADA-MARINE-44",
+          "color": "Bleu Marine",
+          "size": "44",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg",
+          "gallery": [
+            "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg"
+          ]
+        },
+        {
+          "id": "97477a6a-736b-4332-b553-532c4c7468be",
+          "sku": "RW-PRADA-MARINE-45",
+          "color": "Bleu Marine",
+          "size": "45",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg",
+          "gallery": [
+            "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg"
+          ]
+        },
+        {
+          "id": "c69f6754-5e32-427e-b5e1-e2e082484185",
+          "sku": "RW-PRADA-MARINE-46",
+          "color": "Bleu Marine",
+          "size": "46",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg",
+          "gallery": [
+            "/uploads/aa0c999c-9fc1-4489-ac86-a970c442e233.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ace00720-63a6-4eca-9789-1715d8e3e113",
+      "name": "Prada America’s Cup Noir & Blanc",
+      "category": "sneakers",
+      "description": "Sneakers Prada America’s Cup en cuir verni noir et maille technique gris clair, lacets blancs et semelle sculptée blanche.",
+      "price_fcfa": 75000,
+      "promo_fcfa": null,
+      "created_at": "2026-12-08T23:20:03.401Z",
+      "updated_at": "2026-12-08T23:20:03.401Z",
+      "variants": [
+        {
+          "id": "742b8ff1-ea32-4fe1-80f2-e7059fa6fe99",
+          "sku": "RW-PRADA-NB-39",
+          "color": "Noir",
+          "size": "39",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg",
+          "gallery": [
+            "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg"
+          ]
+        },
+        {
+          "id": "0eb632d3-805b-4e92-8d81-f72f7b32be79",
+          "sku": "RW-PRADA-NB-40",
+          "color": "Noir",
+          "size": "40",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg",
+          "gallery": [
+            "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg"
+          ]
+        },
+        {
+          "id": "a619e566-51ae-4975-8956-3713fe778b60",
+          "sku": "RW-PRADA-NB-41",
+          "color": "Noir",
+          "size": "41",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg",
+          "gallery": [
+            "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg"
+          ]
+        },
+        {
+          "id": "020f0105-86d8-428e-864b-e12e94c0fe17",
+          "sku": "RW-PRADA-NB-42",
+          "color": "Noir",
+          "size": "42",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg",
+          "gallery": [
+            "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg"
+          ]
+        },
+        {
+          "id": "0f9a77e9-5160-4a19-8841-a4015347f876",
+          "sku": "RW-PRADA-NB-43",
+          "color": "Noir",
+          "size": "43",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg",
+          "gallery": [
+            "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg"
+          ]
+        },
+        {
+          "id": "98c727c8-0be7-4c0c-b7f2-dfa8a96b0d8a",
+          "sku": "RW-PRADA-NB-44",
+          "color": "Noir",
+          "size": "44",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg",
+          "gallery": [
+            "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg"
+          ]
+        },
+        {
+          "id": "2b106293-e7af-4660-999c-e89ef16f90cf",
+          "sku": "RW-PRADA-NB-45",
+          "color": "Noir",
+          "size": "45",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg",
+          "gallery": [
+            "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg"
+          ]
+        },
+        {
+          "id": "40188339-ad83-4951-aed1-aa2d8df20789",
+          "sku": "RW-PRADA-NB-46",
+          "color": "Noir",
+          "size": "46",
+          "stock": 5,
+          "price_fcfa": 75000,
+          "image_url": "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg",
+          "gallery": [
+            "/uploads/3a9f73d5-2f89-4b2d-83b4-656385037b4a.jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}

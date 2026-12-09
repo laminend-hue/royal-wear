@@ -37,5 +37,6 @@ Voir `outputs/royalwear-admin/README.md` pour les détails du serveur, des email
 ## Local rapide
 
 - Lancer : `.\start-local.ps1` (demande l'email et le mot de passe admin au premier demarrage).
+- Catalogue initial : les 20 produits actifs et leurs photos (`outputs/seed/`) sont importés automatiquement au premier démarrage lorsque la base `work/royalwear.sqlite` est neuve.
 - Tester le parcours de commande sur une base jetable : `node tests/e2e.mjs` (aucun email envoye, aucune donnee conservee).
 - Deploiement : voir `DEPLOYMENT.md` (a faire plus tard).

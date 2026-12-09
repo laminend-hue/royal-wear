@@ -2,7 +2,7 @@ FROM node:24-slim
 WORKDIR /app
 COPY outputs ./outputs
 RUN mkdir -p /data/uploads && chown -R node:node /data /app
-ENV NODE_ENV=production PORT=4177 ROYAL_DB_PATH=/data/royalwear.sqlite ROYAL_UPLOADS_DIR=/data/uploads
+ENV NODE_ENV=production PORT=4177 ROYAL_DB_PATH=/data/royalwear.sqlite ROYAL_UPLOADS_DIR=/data/uploads ROYAL_SEED_CATALOG=1
 USER node
 VOLUME /data
 EXPOSE 4177
