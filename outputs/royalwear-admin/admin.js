@@ -59,6 +59,12 @@ function canAccessPage(role, page) {
   var list = rolePerms[role] || [];
   return list.includes("*") || list.includes(page);
 }
+function stopOrderPolling() {
+  if (orderRefreshTimer) {
+    clearInterval(orderRefreshTimer);
+    orderRefreshTimer = null;
+  }
+}
 async function refreshCsrf() {
   try {
     var r = await fetch("/api/auth/csrf");
@@ -81,6 +87,7 @@ async function api(url, opts, retried) {
   var d = await r.json().catch(function () { return {}; });
   if (r.status === 401) {
     currentUserInfo = null;
+    stopOrderPolling();
     $("#app").classList.add("hidden");
     $("#login-screen").classList.remove("hidden");
     throw Error("Session expirée. Reconnectez-vous.");
@@ -111,6 +118,7 @@ async function uploadPhoto(file, retried) {
   var d = await r.json().catch(function () { return {}; });
   if (r.status === 401) {
     currentUserInfo = null;
+    stopOrderPolling();
     $("#app").classList.add("hidden");
     $("#login-screen").classList.remove("hidden");
     throw Error("Session expirée. Reconnectez-vous.");
@@ -176,6 +184,7 @@ async function doLogout() {
   try { await api("/api/auth/logout", { method: "POST", body: "{}" }); } catch (e) {}
   csrfToken = "";
   currentUserInfo = null;
+  stopOrderPolling();
   sessionStorage.removeItem("rwcsrf");
   var mb = $("#modal-backdrop");
   if (mb) mb.remove();
@@ -224,7 +233,7 @@ async function openPage(name) {
   currentPage = name;
   if (name === "orders" && !orderRefreshTimer) {
     orderRefreshTimer = setInterval(function () {
-      if (currentPage !== "orders" || document.visibilityState !== "visible") return;
+      if (!currentUserInfo || currentPage !== "orders" || document.visibilityState !== "visible") return;
       if ($("#modal-backdrop")) return;
       var tb = document.querySelector("#page-content .toolbar");
       if (tb && tb.contains(document.activeElement)) return;
