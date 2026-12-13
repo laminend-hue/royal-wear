@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-09T00:50:06.976Z",
+  "exported_at": "2026-12-13T21:17:25.376Z",
   "products": [
     {
       "id": "c0a676d8-af7c-427c-963b-e447d945abb9",
@@ -1236,6 +1236,70 @@
           ]
         }
       ]
+    }
+  ],
+  "settings": {
+    "brand_name": "ROYAL WEAR",
+    "city_label": "",
+    "contact_email": "",
+    "delivery_zones": [],
+    "hero_eyebrow": "",
+    "hero_sub": "",
+    "instagram_url": "",
+    "manifesto_sub": "",
+    "manifesto_title": "",
+    "orders_email": "",
+    "payment_instructions": "",
+    "payment_methods": [
+      "cash_on_delivery",
+      "manual_transfer"
+    ],
+    "shipping_fee_fcfa": 0,
+    "story_body": "",
+    "story_title": "",
+    "terms": "",
+    "whatsapp": ""
+  },
+  "email_templates": [
+    {
+      "key": "cancelled",
+      "subject": "Commande annulée",
+      "body": "Votre commande {{number}} a été annulée. {{note}}"
+    },
+    {
+      "key": "confirmed",
+      "subject": "Commande confirmée",
+      "body": "Votre commande {{number}} est confirmée. Total : {{total}} FCFA."
+    },
+    {
+      "key": "delivered",
+      "subject": "Commande livrée",
+      "body": "Votre commande {{number}} a bien été livrée. Merci pour votre confiance."
+    },
+    {
+      "key": "needs_info",
+      "subject": "Information complémentaire demandée",
+      "body": "Merci de nous répondre au sujet de la commande {{number}} : {{note}}"
+    },
+    {
+      "key": "payment",
+      "subject": "Paiement reçu",
+      "body": "Le paiement de votre commande {{number}} est confirmé. Total : {{total}} FCFA."
+    },
+    {
+      "key": "processing",
+      "subject": "Commande en préparation",
+      "body": "Votre commande {{number}} est en cours de préparation."
+    },
+    {
+      "key": "received",
+      "subject": "Commande reçue",
+      "body": "Nous avons bien reçu votre commande {{number}}. Total : {{total}} FCFA. En attente de validation."
+    },
+    {
+      "key": "shipped",
+      "subject": "Commande expédiée",
+      "body": "Votre commande {{number}} a été expédiée. {{note}}"
     }
   ]
 }
