@@ -80,14 +80,48 @@ function orderTemplateKeyForStatus(status, paymentStatus, prevPaymentStatus) {
   if (paymentStatus === "paid" && prevPaymentStatus && prevPaymentStatus !== "paid" && status === "Pending") return "payment";
   return { Pending: "received", Confirmed: "confirmed", Processing: "processing", Shipped: "shipped", Delivered: "delivered", Cancelled: "cancelled", Refunded: "cancelled" }[status] || "received";
 }
+function formatBrandedPlainEmail(greeting, bodyLines) {
+  var parts = [
+    "ROYAL WEAR — MAISON DE LUXE · DAKAR",
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "",
+    greeting || "Bonjour,",
+    "",
+  ];
+  (Array.isArray(bodyLines) ? bodyLines : [bodyLines]).forEach(function (line) {
+    if (line !== null && line !== undefined) parts.push(line);
+  });
+  parts.push("", "Bien cordialement,", "La Maison ROYAL WEAR", "Dakar · Sénégal");
+  return parts.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function renderPreviewEmailHtml(title, greeting, introText, detailsHtml) {
+  var logoSrc = location.origin + "/assets/emblem.png";
+  var paras = String(introText || "").split(/\n{2,}/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) {
+    return '<p style="margin:0 0 14px;font-size:14px;line-height:1.72;color:#30302b">' + esc(p).replace(/\n/g, "<br>") + "</p>";
+  }).join("");
+  return '<div style="background:#f7f7f4;padding:24px 12px;border-radius:12px;font-family:Arial,Helvetica,sans-serif;color:#171714">'
+    + '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e6e5de;border-radius:14px;overflow:hidden">'
+    + '<div style="padding:26px 24px 18px;text-align:center;border-bottom:1px solid #ecece5;background:#fbfbf8">'
+    + '<img src="' + esc(logoSrc) + '" alt="ROYAL WEAR" width="70" style="display:block;margin:0 auto 10px;width:70px;height:auto">'
+    + '<div style="font-size:19px;font-weight:800;letter-spacing:3px;color:#171714">ROYAL WEAR</div>'
+    + '<div style="margin-top:5px;font-size:10px;letter-spacing:2px;color:#77776e">MAISON DE LUXE · DAKAR · DEPUIS 2026</div>'
+    + "</div>"
+    + '<div style="padding:24px 24px 20px">'
+    + '<h2 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#171714">' + esc(title || "ROYAL WEAR") + "</h2>"
+    + (greeting ? '<p style="margin:0 0 14px;font-size:14px;font-weight:600;color:#171714">' + esc(greeting) + "</p>" : "")
+    + paras
+    + (detailsHtml || "")
+    + '<div style="margin-top:22px;padding-top:16px;border-top:1px solid #ecece5;font-size:13px;line-height:1.7;color:#4a4a43">Bien cordialement,<br><strong style="color:#171714">La Maison ROYAL WEAR</strong><br><span style="font-size:11px;color:#77776e">Dakar · Sénégal</span></div>'
+    + "</div></div></div>";
+}
 function buildOrderEmail(o, key, note) {
   var map = cachedEmailTemplates || defaultEmailTemplates;
-  var tpl = map[key] || defaultEmailTemplates[key] || { subject: "Mise à jour ROYAL WEAR — {{number}}", body: "Bonjour {{customer_name}},\n\nMise à jour de votre commande {{number}}. {{note}}" };
+  var tpl = map[key] || defaultEmailTemplates[key] || { subject: "Mise à jour ROYAL WEAR — {{number}}", body: "Mise à jour de votre commande {{number}}. {{note}}" };
   var fmt = function (n) { return new Intl.NumberFormat("fr-FR").format(Number(n || 0)); };
   var total = fmt(o.total_fcfa), subtotal = fmt(o.subtotal_fcfa), shipping = fmt(o.shipping_fcfa);
   var items = o.items || [];
   var itemsText = items.map(function (it) {
-    return "- " + it.product_name + " (" + it.color + (it.size ? " · " + it.size : "") + ") × " + it.quantity + " : " + fmt(it.line_total_fcfa) + " FCFA";
+    return "• " + it.product_name + " (" + it.color + (it.size ? " · " + it.size : "") + ") × " + it.quantity + " — " + fmt(it.line_total_fcfa) + " FCFA";
   }).join("\n");
   var a = o.address || {};
   var addrText = [a.street, a.zone, a.city, a.country].filter(Boolean).join(", ");
@@ -107,24 +141,25 @@ function buildOrderEmail(o, key, note) {
   };
   var subject = fill(tpl.subject).trim() || ("Commande " + (o.number || "") + " — ROYAL WEAR");
   var intro = fill(tpl.body).trim();
-  var body = String(tpl.body || "").includes("{{items}}")
-    ? intro
+  var greeting = o.customer_name ? ("Bonjour " + o.customer_name + ",") : "Bonjour,";
+  var lines = String(tpl.body || "").includes("{{items}}")
+    ? [intro]
     : [
-      "Bonjour " + (o.customer_name || "") + ",",
-      "",
       intro,
       "",
-      "Détails de la commande " + (o.number || "") + " (" + stFr + ") :",
-      itemsText,
-      "Sous-total : " + subtotal + " FCFA",
-      "Livraison : " + shipping + " FCFA",
-      "Total : " + total + " FCFA",
-      addrText ? "Adresse : " + addrText : "",
-      "Paiement : " + payText,
+      "RÉCAPITULATIF DE VOTRE COMMANDE",
+      "Numéro : " + (o.number || ""),
+      "Statut : " + stFr,
       "",
-      "Cordialement,",
-      "ROYAL WEAR",
-    ].filter(function (line, idx, arr) { return line !== "" || (idx > 0 && arr[idx - 1] !== ""); }).join("\n");
+      itemsText,
+      "",
+      "Sous-total : " + subtotal + " FCFA",
+      "Livraison  : " + shipping + " FCFA",
+      "Total      : " + total + " FCFA",
+      addrText ? ("\nAdresse de livraison : " + addrText) : null,
+      "Mode de paiement     : " + payText,
+    ];
+  var body = formatBrandedPlainEmail(greeting, lines);
   return { subject: subject, body: body, url: buildGmailUrl(o.customer_email, subject, body) };
 }
 function openGmail(url) {
@@ -961,7 +996,7 @@ async function messagesPage(c) {
         + '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + esc(m.name) + '</b><span class="status ' + (m.status === "new" ? "pending" : "delivered") + '">' + (m.status === "new" ? "Nouveau" : "Lu") + "</span></div>"
         + '<span class="subcell">' + esc(m.email) + (m.phone ? " · " + esc(m.phone) : "") + " · " + esc(String(m.created_at).slice(0, 16).replace("T", " ")) + "</span>"
         + '<div style="white-space:pre-wrap;font-size:13px;line-height:1.5">' + esc(m.message) + "</div>"
-        + '<div class="actions-cell"><a class="btn sm dark msg-gmail" data-mid-read="' + (m.status === "new" ? esc(m.id) : "") + '" href="' + esc(buildGmailUrl(m.email, "Re : Votre message — ROYAL WEAR", "Bonjour " + m.name + ",\n\nMerci pour votre message sur ROYAL WEAR.\n\n\n---\nMessage reçu :\n" + m.message)) + '" target="_blank" rel="noopener">Répondre dans Gmail ↗</a>'
+        + '<div class="actions-cell"><a class="btn sm dark msg-gmail" data-mid-read="' + (m.status === "new" ? esc(m.id) : "") + '" href="' + esc(buildGmailUrl(m.email, "Re : Votre message — ROYAL WEAR", formatBrandedPlainEmail("Bonjour " + m.name + ",", ["Merci pour votre message adressé à la Maison ROYAL WEAR.", "", "[Écrivez votre réponse ici]", "", "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "Rappel de votre message :", m.message]))) + '" target="_blank" rel="noopener">Répondre dans Gmail ↗</a>'
         + '<button class="btn sm" data-mid="' + esc(m.id) + '" data-to="' + (m.status === "new" ? "read" : "new") + '">' + (m.status === "new" ? "Marquer comme lu" : "Marquer non lu") + "</button>"
         + '<button class="btn sm danger" data-mdel="' + esc(m.id) + '">Supprimer</button></div></div>';
     }).join("")
@@ -1022,7 +1057,7 @@ async function customersPage(c) {
     }
     w.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Email / téléphone</th><th>Commandes</th><th>Total dépensé</th><th>Dernière commande</th><th>Actions</th></tr></thead><tbody>'
       + list.map(function (x) {
-        return '<tr data-cid="' + esc(x.id) + '"><td>' + esc(x.name) + "</td><td>" + esc(x.email) + '<span class="subcell">' + esc(x.phone) + "</span></td><td>" + x.orders + "</td><td>" + money(x.spent_fcfa) + "</td><td>" + (x.last_order_at ? new Date(x.last_order_at).toLocaleDateString("fr-FR") : "—") + '</td><td><div class="actions-cell"><a class="btn sm dark" href="' + esc(buildGmailUrl(x.email, "ROYAL WEAR — Suivi client", "Bonjour " + x.name + ",\n\n")) + '" target="_blank" rel="noopener">Gmail ↗</a><button class="btn sm edit-cust">Modifier</button>' + (isOwnerOrAdmin() ? '<button class="btn sm danger del-cust">Supprimer</button>' : "") + "</div></td></tr>";
+        return '<tr data-cid="' + esc(x.id) + '"><td>' + esc(x.name) + "</td><td>" + esc(x.email) + '<span class="subcell">' + esc(x.phone) + "</span></td><td>" + x.orders + "</td><td>" + money(x.spent_fcfa) + "</td><td>" + (x.last_order_at ? new Date(x.last_order_at).toLocaleDateString("fr-FR") : "—") + '</td><td><div class="actions-cell"><a class="btn sm dark" href="' + esc(buildGmailUrl(x.email, "ROYAL WEAR — Suivi client", formatBrandedPlainEmail("Bonjour " + x.name + ",", ["[Écrivez votre message ici]"]))) + '" target="_blank" rel="noopener">Gmail ↗</a><button class="btn sm edit-cust">Modifier</button>' + (isOwnerOrAdmin() ? '<button class="btn sm danger del-cust">Supprimer</button>' : "") + "</div></td></tr>";
       }).join("") + "</tbody></table></div>";
 
     w.querySelectorAll(".edit-cust").forEach(function (b) {
@@ -1092,7 +1127,7 @@ async function emailsPage(c) {
     + '<p class="subcell" style="margin:0">Dans <b>Commandes</b>, <b>Messages</b> et <b>Clients</b>, chaque bouton <b>Gmail ↗</b> (ainsi que la validation d’une commande) ouvre directement votre messagerie Gmail avec l’email du receveur, l’objet et le texte pré-remplis à partir des modèles ci-dessous. Aucun mot de passe SMTP n’est nécessaire.</p></div>'
     + '<div class="panel"><div class="panel-title"><h3>Modèles d’emails (utilisés pour Gmail & SMTP)</h3></div>'
     + d.templates.map(function (t) {
-      return '<div class="panel-title"><h3>' + esc(emailKeyLabel(t.key)) + " <small>(" + esc(t.key) + ')</small></h3><a class="btn sm tpl-gmail" data-key="' + esc(t.key) + '" href="' + esc(buildGmailUrl(userMail, t.subject, t.body)) + '" target="_blank" rel="noopener">Tester dans Gmail ↗</a></div>'
+      return '<div class="panel-title"><h3>' + esc(emailKeyLabel(t.key)) + " <small>(" + esc(t.key) + ')</small></h3><div class="actions-cell"><button type="button" class="btn sm tpl-preview" data-key="' + esc(t.key) + '">Aperçu avec logo</button><a class="btn sm tpl-gmail" data-key="' + esc(t.key) + '" href="' + esc(buildGmailUrl(userMail, t.subject, formatBrandedPlainEmail("Bonjour,", [t.body]))) + '" target="_blank" rel="noopener">Tester dans Gmail ↗</a></div></div>'
         + '<label class="field">Objet<input class="email-subject" data-key="' + esc(t.key) + '" value="' + esc(t.subject) + '"></label>'
         + '<label class="field">Message<textarea class="email-body" data-key="' + esc(t.key) + '">' + esc(t.body) + '</textarea><span class="hint">Variables disponibles : {{number}}, {{total}}, {{subtotal}}, {{shipping}}, {{customer_name}}, {{items}}, {{address}}, {{payment_method}}, {{note}}</span></label>';
     }).join("")
@@ -1114,8 +1149,31 @@ async function emailsPage(c) {
     el.addEventListener("input", function () {
       var k = el.dataset.key;
       var a = $('.tpl-gmail[data-key="' + k + '"]');
-      if (a) a.href = buildGmailUrl(userMail, $('.email-subject[data-key="' + k + '"]').value, $('.email-body[data-key="' + k + '"]').value);
+      if (a) a.href = buildGmailUrl(userMail, $('.email-subject[data-key="' + k + '"]').value, formatBrandedPlainEmail("Bonjour,", [$('.email-body[data-key="' + k + '"]').value]));
     });
+  });
+  $$(".tpl-preview").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.dataset.key;
+      var sub = $('.email-subject[data-key="' + k + '"]').value;
+      var txt = $('.email-body[data-key="' + k + '"]').value;
+      var sample = function (s) {
+        return String(s || "")
+          .replaceAll("{{number}}", "RW-20261213-DEMO01")
+          .replaceAll("{{total}}", "102 000")
+          .replaceAll("{{subtotal}}", "100 000")
+          .replaceAll("{{shipping}}", "2 000")
+          .replaceAll("{{customer_name}}", "Aminata Diallo")
+          .replaceAll("{{items}}", "• Prada America’s Cup Noir (Noir · 42) × 1 — 75 000 FCFA")
+          .replaceAll("{{address}}", "Almadies, Dakar, Sénégal")
+          .replaceAll("{{payment_method}}", "Paiement à la livraison")
+          .replaceAll("{{note}}", "Votre colis sera livré entre 14h et 17h.");
+      };
+      modal(
+        '<div class="modal-head"><div><div class="eyebrow2">APERÇU EMAIL · LOGO ROYAL WEAR</div><h2>' + esc(emailKeyLabel(k)) + '</h2></div><button class="modal-close">×</button></div>'
+        + renderPreviewEmailHtml(sample(sub), "Bonjour Aminata Diallo,", sample(txt), "")
+      );
+    };
   });
 
   $("#fill-gmail").onclick = function () {
