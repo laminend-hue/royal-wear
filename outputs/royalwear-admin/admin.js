@@ -45,6 +45,92 @@ function roleLabel(r) {
 function emailKeyLabel(k) {
   return { received: "Commande reçue", confirmed: "Commande confirmée", cancelled: "Commande annulée", processing: "Commande en préparation", shipped: "Commande expédiée", delivered: "Commande livrée", payment: "Paiement reçu", needs_info: "Demande d’informations" }[k] || k;
 }
+var defaultEmailTemplates = {
+  received: { subject: "Commande reçue", body: "Nous avons bien reçu votre commande {{number}}. Total : {{total}} FCFA. En attente de validation." },
+  confirmed: { subject: "Commande confirmée", body: "Votre commande {{number}} est confirmée. Total : {{total}} FCFA." },
+  cancelled: { subject: "Commande annulée", body: "Votre commande {{number}} a été annulée. {{note}}" },
+  processing: { subject: "Commande en préparation", body: "Votre commande {{number}} est en cours de préparation." },
+  shipped: { subject: "Commande expédiée", body: "Votre commande {{number}} a été expédiée. {{note}}" },
+  delivered: { subject: "Commande livrée", body: "Votre commande {{number}} a bien été livrée. Merci pour votre confiance." },
+  payment: { subject: "Paiement reçu", body: "Le paiement de votre commande {{number}} est confirmé. Total : {{total}} FCFA." },
+  needs_info: { subject: "Information complémentaire demandée", body: "Merci de nous répondre au sujet de la commande {{number}} : {{note}}" },
+};
+var cachedEmailTemplates = null;
+async function loadEmailTemplatesOnce() {
+  if (cachedEmailTemplates) return cachedEmailTemplates;
+  var map = Object.assign({}, defaultEmailTemplates);
+  if (currentUserInfo && canAccessPage(currentUserInfo.role, "emails")) {
+    try {
+      var d = await api("/api/admin/emails");
+      (d.templates || []).forEach(function (t) {
+        if (t && t.key) map[t.key] = { subject: t.subject || "", body: t.body || "" };
+      });
+    } catch {}
+  }
+  cachedEmailTemplates = map;
+  return map;
+}
+function buildGmailUrl(to, subject, body) {
+  return "https://mail.google.com/mail/?view=cm&fs=1&to="
+    + encodeURIComponent(String(to || "").trim())
+    + "&su=" + encodeURIComponent(String(subject || "").trim())
+    + "&body=" + encodeURIComponent(String(body || "").trim());
+}
+function orderTemplateKeyForStatus(status, paymentStatus, prevPaymentStatus) {
+  if (paymentStatus === "paid" && prevPaymentStatus && prevPaymentStatus !== "paid" && status === "Pending") return "payment";
+  return { Pending: "received", Confirmed: "confirmed", Processing: "processing", Shipped: "shipped", Delivered: "delivered", Cancelled: "cancelled", Refunded: "cancelled" }[status] || "received";
+}
+function buildOrderEmail(o, key, note) {
+  var map = cachedEmailTemplates || defaultEmailTemplates;
+  var tpl = map[key] || defaultEmailTemplates[key] || { subject: "Mise à jour ROYAL WEAR — {{number}}", body: "Bonjour {{customer_name}},\n\nMise à jour de votre commande {{number}}. {{note}}" };
+  var fmt = function (n) { return new Intl.NumberFormat("fr-FR").format(Number(n || 0)); };
+  var total = fmt(o.total_fcfa), subtotal = fmt(o.subtotal_fcfa), shipping = fmt(o.shipping_fcfa);
+  var items = o.items || [];
+  var itemsText = items.map(function (it) {
+    return "- " + it.product_name + " (" + it.color + (it.size ? " · " + it.size : "") + ") × " + it.quantity + " : " + fmt(it.line_total_fcfa) + " FCFA";
+  }).join("\n");
+  var a = o.address || {};
+  var addrText = [a.street, a.zone, a.city, a.country].filter(Boolean).join(", ");
+  var payText = payMethodLabel(o.payment_method);
+  var stFr = statusLabel(o.status);
+  var fill = function (s) {
+    return String(s || "")
+      .replaceAll("{{number}}", o.number || "")
+      .replaceAll("{{total}}", total)
+      .replaceAll("{{subtotal}}", subtotal)
+      .replaceAll("{{shipping}}", shipping)
+      .replaceAll("{{customer_name}}", o.customer_name || "")
+      .replaceAll("{{items}}", itemsText)
+      .replaceAll("{{address}}", addrText)
+      .replaceAll("{{payment_method}}", payText)
+      .replaceAll("{{note}}", note || "");
+  };
+  var subject = fill(tpl.subject).trim() || ("Commande " + (o.number || "") + " — ROYAL WEAR");
+  var intro = fill(tpl.body).trim();
+  var body = String(tpl.body || "").includes("{{items}}")
+    ? intro
+    : [
+      "Bonjour " + (o.customer_name || "") + ",",
+      "",
+      intro,
+      "",
+      "Détails de la commande " + (o.number || "") + " (" + stFr + ") :",
+      itemsText,
+      "Sous-total : " + subtotal + " FCFA",
+      "Livraison : " + shipping + " FCFA",
+      "Total : " + total + " FCFA",
+      addrText ? "Adresse : " + addrText : "",
+      "Paiement : " + payText,
+      "",
+      "Cordialement,",
+      "ROYAL WEAR",
+    ].filter(function (line, idx, arr) { return line !== "" || (idx > 0 && arr[idx - 1] !== ""); }).join("\n");
+  return { subject: subject, body: body, url: buildGmailUrl(o.customer_email, subject, body) };
+}
+function openGmail(url) {
+  var w = window.open(url, "_blank", "noopener");
+  return !!w;
+}
 function toast(s) {
   var e = $("#toast");
   if (!e) return;
@@ -474,9 +560,11 @@ async function ordersPage(c) {
 
 async function showOrder(id) {
   try {
+    await loadEmailTemplatesOnce();
     var o = (await api("/api/admin/orders/" + encodeURIComponent(id))).order;
     var a = o.address || {};
     var addr = [a.street, a.zone, a.city, a.country].filter(Boolean).join(", ");
+    var initGmail = buildOrderEmail(o, orderTemplateKeyForStatus(o.status, o.payment_status, o.payment_status), "");
     var x = modal(
       '<div class="modal-head"><div><div class="eyebrow2">COMMANDE / ' + esc(o.number) + "</div><h2>" + esc(o.customer_name) + '</h2></div><button class="modal-close">×</button></div>'
       + '<div class="field-row"><div><b>' + esc(o.customer_email) + '</b><span class="subcell">' + esc(o.customer_phone) + "</span><p>" + esc(addr || "—") + "</p></div>"
@@ -495,34 +583,63 @@ async function showOrder(id) {
       + '<div class="field-row"><label class="field">Ville<input id="order-city" value="' + esc(a.city || "") + '"></label><label class="field">Note / message client<input id="order-note" placeholder="Message facultatif pour le client"></label></div>'
       + '<div id="modal-error" class="modal-error" role="alert"></div>'
       + '<div class="toolbar">'
-      + (o.status === "Pending" ? '<button class="btn lime" id="quick-confirm-order">✓ Valider la commande & envoyer l’email</button>' : "")
+      + (o.status === "Pending" ? '<button class="btn lime" id="quick-confirm-order">✓ Valider & ouvrir Gmail ↗</button>' : "")
       + '<button class="btn ' + (o.status === "Pending" ? "dark" : "lime") + '" id="save-order">Enregistrer</button>'
-      + '<button class="btn" id="resend-order-email">Renvoyer l’email</button>'
-      + '<button class="btn" id="ask-info">Demander des informations</button>'
+      + '<a class="btn dark" id="open-order-gmail" href="' + esc(initGmail.url) + '" target="_blank" rel="noopener">Envoyer dans Gmail ↗</a>'
+      + '<a class="btn" id="ask-info-gmail" href="' + esc(buildOrderEmail(o, "needs_info", "").url) + '" target="_blank" rel="noopener">Demander une info (Gmail) ↗</a>'
       + (isOwnerOrAdmin() ? '<button class="btn danger toolbar-spacer" id="delete-order">Supprimer la commande</button>' : "")
       + "</div>"
-      + '<div class="micro" style="margin-top:8px">Emails envoyés pour cette commande</div>'
+      + '<div class="micro" style="margin-top:8px">Emails enregistrés pour cette commande</div>'
       + ((o.email_logs && o.email_logs.length)
         ? o.email_logs.map(function (el) {
           return '<p class="subcell">' + (el.status === "sent" ? '<span class="status confirmed">Envoyé</span>' : '<span class="status cancelled">Échec</span>') + " · <b>" + esc(el.subject) + "</b> → " + esc(el.recipient) + " · " + new Date(el.created_at).toLocaleString("fr-FR") + (el.error ? " (" + esc(el.error) + ")" : "") + "</p>";
         }).join("")
-        : '<p class="subcell">Aucun email enregistré pour cette commande.</p>')
+        : '<p class="subcell">Utilisez les boutons « Ouvrir Gmail ↗ » ci-dessus pour envoyer directement depuis votre adresse Gmail.</p>')
       + '<div class="micro" style="margin-top:10px">Historique des statuts</div>'
       + o.history.map(function (h) {
         return '<p class="subcell">' + esc(h.old_status ? statusLabel(h.old_status) : "Nouvelle") + " → " + esc(statusLabel(h.new_status)) + " · " + new Date(h.created_at).toLocaleString("fr-FR") + " " + esc(h.note) + "</p>";
       }).join("")
     );
     x.querySelector("#order-payment-status").value = o.payment_status;
-    async function submitOrderUpdate(forcedStatus, btn) {
+    function currentDraftOrder(forcedStatus) {
+      return Object.assign({}, o, {
+        status: forcedStatus || x.querySelector("#order-new-status").value,
+        payment_status: x.querySelector("#order-payment-status").value,
+        address: {
+          street: x.querySelector("#order-street").value.trim(),
+          zone: x.querySelector("#order-zone").value.trim(),
+          city: x.querySelector("#order-city").value.trim(),
+          country: a.country || "Senegal",
+        },
+      });
+    }
+    function syncGmailLinks() {
+      var draft = currentDraftOrder(null);
+      var noteVal = x.querySelector("#order-note").value.trim();
+      var key = orderTemplateKeyForStatus(draft.status, draft.payment_status, o.payment_status);
+      var gm = buildOrderEmail(draft, key, noteVal);
+      var infoGm = buildOrderEmail(draft, "needs_info", noteVal);
+      x.querySelector("#open-order-gmail").href = gm.url;
+      x.querySelector("#ask-info-gmail").href = infoGm.url;
+    }
+    ["#order-new-status", "#order-payment-status", "#order-street", "#order-zone", "#order-city", "#order-note"].forEach(function (sel) {
+      var el = x.querySelector(sel);
+      if (el) { el.addEventListener("input", syncGmailLinks); el.addEventListener("change", syncGmailLinks); }
+    });
+    async function submitOrderUpdate(forcedStatus, btn, openGmailAfter) {
       showModalError(x, "");
       if (btn) btn.disabled = true;
+      var nextStatus = forcedStatus || x.querySelector("#order-new-status").value;
+      var nextPay = x.querySelector("#order-payment-status").value;
+      var noteVal = x.querySelector("#order-note").value;
+      var shouldOpenGmail = openGmailAfter || nextStatus !== o.status || (nextPay === "paid" && o.payment_status !== "paid");
       try {
         var res = await api("/api/admin/orders/" + encodeURIComponent(id), {
           method: "PATCH",
           body: JSON.stringify({
-            status: forcedStatus || x.querySelector("#order-new-status").value,
-            payment_status: x.querySelector("#order-payment-status").value,
-            note: x.querySelector("#order-note").value,
+            status: nextStatus,
+            payment_status: nextPay,
+            note: noteVal,
             address: {
               street: x.querySelector("#order-street").value.trim(),
               zone: x.querySelector("#order-zone").value.trim(),
@@ -531,9 +648,16 @@ async function showOrder(id) {
             },
           }),
         });
+        var updatedOrder = (res && res.order) || currentDraftOrder(forcedStatus);
+        var gmailKey = orderTemplateKeyForStatus(updatedOrder.status, updatedOrder.payment_status, o.payment_status);
+        var gm = buildOrderEmail(updatedOrder, gmailKey, noteVal.trim());
         x.remove();
-        var em = res.emails;
-        toast(em ? (em.customer ? "Commande mise à jour · Email envoyé à " + o.customer_email : "Commande mise à jour · Email non envoyé (" + (em.error || "SMTP non configuré") + ")") : "Commande mise à jour");
+        if (shouldOpenGmail) {
+          var opened = openGmail(gm.url);
+          toast(opened ? ("Commande mise à jour · Gmail ouvert pour " + o.customer_email) : ("Commande mise à jour · Cliquez « Envoyer dans Gmail »"));
+        } else {
+          toast("Commande mise à jour");
+        }
         openPage(currentPage);
       } catch (e) {
         if (btn) btn.disabled = false;
@@ -541,39 +665,9 @@ async function showOrder(id) {
       }
     }
     if (x.querySelector("#quick-confirm-order")) {
-      x.querySelector("#quick-confirm-order").onclick = function () { submitOrderUpdate("Confirmed", this); };
+      x.querySelector("#quick-confirm-order").onclick = function () { submitOrderUpdate("Confirmed", this, true); };
     }
-    x.querySelector("#save-order").onclick = function () { submitOrderUpdate(null, this); };
-    x.querySelector("#resend-order-email").onclick = async function () {
-      showModalError(x, "");
-      var btn = this;
-      btn.disabled = true;
-      try {
-        await api("/api/admin/orders/" + encodeURIComponent(id) + "/resend-email", { method: "POST", body: "{}" });
-        toast("Email envoyé à " + o.customer_email);
-        showOrder(id);
-      } catch (e) {
-        btn.disabled = false;
-        showModalError(x, e.message);
-      }
-    };
-    x.querySelector("#ask-info").onclick = async function () {
-      showModalError(x, "");
-      var noteVal = x.querySelector("#order-note").value.trim();
-      if (noteVal.length < 3) {
-        return showModalError(x, "Saisissez le message dans « Note / message client » avant d’envoyer.");
-      }
-      var btn = this;
-      btn.disabled = true;
-      try {
-        await api("/api/admin/orders", { method: "POST", body: JSON.stringify({ orderId: id, message: noteVal }) });
-        toast("Email envoyé à " + o.customer_email);
-        showOrder(id);
-      } catch (e) {
-        btn.disabled = false;
-        showModalError(x, e.message);
-      }
-    };
+    x.querySelector("#save-order").onclick = function () { submitOrderUpdate(null, this, false); };
     if (x.querySelector("#delete-order")) {
       x.querySelector("#delete-order").onclick = async function () {
         if (!confirm("Supprimer définitivement la commande " + o.number + " ?")) return;
@@ -867,12 +961,23 @@ async function messagesPage(c) {
         + '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + esc(m.name) + '</b><span class="status ' + (m.status === "new" ? "pending" : "delivered") + '">' + (m.status === "new" ? "Nouveau" : "Lu") + "</span></div>"
         + '<span class="subcell">' + esc(m.email) + (m.phone ? " · " + esc(m.phone) : "") + " · " + esc(String(m.created_at).slice(0, 16).replace("T", " ")) + "</span>"
         + '<div style="white-space:pre-wrap;font-size:13px;line-height:1.5">' + esc(m.message) + "</div>"
-        + '<div class="actions-cell"><a class="btn sm" href="mailto:' + esc(m.email) + '">Répondre par email</a>'
+        + '<div class="actions-cell"><a class="btn sm dark msg-gmail" data-mid-read="' + (m.status === "new" ? esc(m.id) : "") + '" href="' + esc(buildGmailUrl(m.email, "Re : Votre message — ROYAL WEAR", "Bonjour " + m.name + ",\n\nMerci pour votre message sur ROYAL WEAR.\n\n\n---\nMessage reçu :\n" + m.message)) + '" target="_blank" rel="noopener">Répondre dans Gmail ↗</a>'
         + '<button class="btn sm" data-mid="' + esc(m.id) + '" data-to="' + (m.status === "new" ? "read" : "new") + '">' + (m.status === "new" ? "Marquer comme lu" : "Marquer non lu") + "</button>"
         + '<button class="btn sm danger" data-mdel="' + esc(m.id) + '">Supprimer</button></div></div>';
     }).join("")
     + ((d.messages || []).length ? "" : '<div class="empty"><b>Aucun message</b>Les messages du formulaire de contact apparaissent ici.</div>')
     + "</div>";
+
+  c.querySelectorAll(".msg-gmail").forEach(function (a) {
+    a.onclick = function () {
+      var idToRead = a.dataset.midRead;
+      if (idToRead) {
+        api("/api/admin/messages/" + encodeURIComponent(idToRead), { method: "PATCH", body: JSON.stringify({ status: "read" }) })
+          .then(function () { if (currentPage === "messages") messagesPage(c); })
+          .catch(function () {});
+      }
+    };
+  });
 
   c.querySelectorAll("[data-mid]").forEach(function (b) {
     b.onclick = async function () {
@@ -917,7 +1022,7 @@ async function customersPage(c) {
     }
     w.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Email / téléphone</th><th>Commandes</th><th>Total dépensé</th><th>Dernière commande</th><th>Actions</th></tr></thead><tbody>'
       + list.map(function (x) {
-        return '<tr data-cid="' + esc(x.id) + '"><td>' + esc(x.name) + "</td><td>" + esc(x.email) + '<span class="subcell">' + esc(x.phone) + "</span></td><td>" + x.orders + "</td><td>" + money(x.spent_fcfa) + "</td><td>" + (x.last_order_at ? new Date(x.last_order_at).toLocaleDateString("fr-FR") : "—") + '</td><td><div class="actions-cell"><button class="btn sm edit-cust">Modifier</button>' + (isOwnerOrAdmin() ? '<button class="btn sm danger del-cust">Supprimer</button>' : "") + "</div></td></tr>";
+        return '<tr data-cid="' + esc(x.id) + '"><td>' + esc(x.name) + "</td><td>" + esc(x.email) + '<span class="subcell">' + esc(x.phone) + "</span></td><td>" + x.orders + "</td><td>" + money(x.spent_fcfa) + "</td><td>" + (x.last_order_at ? new Date(x.last_order_at).toLocaleDateString("fr-FR") : "—") + '</td><td><div class="actions-cell"><a class="btn sm dark" href="' + esc(buildGmailUrl(x.email, "ROYAL WEAR — Suivi client", "Bonjour " + x.name + ",\n\n")) + '" target="_blank" rel="noopener">Gmail ↗</a><button class="btn sm edit-cust">Modifier</button>' + (isOwnerOrAdmin() ? '<button class="btn sm danger del-cust">Supprimer</button>' : "") + "</div></td></tr>";
       }).join("") + "</tbody></table></div>";
 
     w.querySelectorAll(".edit-cust").forEach(function (b) {
@@ -982,11 +1087,20 @@ async function emailsPage(c) {
       }).join("") + "</tbody></table></div>"
     : '<div class="empty">Aucun envoi d’email enregistré pour le moment.</div>';
 
-  c.innerHTML = head("Emails & SMTP", "Configurez l’envoi automatique sur l’adresse des acheteurs (à chaque commande et à la validation).")
-    + '<div class="panel"><div class="panel-title"><h3>Configuration SMTP (envoi réel aux acheteurs)</h3><div>'
-    + (d.configured ? '<span class="status delivered">SMTP connecté</span>' : '<span class="status pending">SMTP non configuré</span>')
+  c.innerHTML = head("Emails & Gmail", "Tous vos envois s’ouvrent en 1 clic dans Gmail avec l’adresse du destinataire et le message déjà pré-rempli.")
+    + '<div class="panel"><div class="panel-title"><h3>Envoi direct via Gmail (recommandé · 1 clic)</h3><span class="status delivered">Actif</span></div>'
+    + '<p class="subcell" style="margin:0">Dans <b>Commandes</b>, <b>Messages</b> et <b>Clients</b>, chaque bouton <b>Gmail ↗</b> (ainsi que la validation d’une commande) ouvre directement votre messagerie Gmail avec l’email du receveur, l’objet et le texte pré-remplis à partir des modèles ci-dessous. Aucun mot de passe SMTP n’est nécessaire.</p></div>'
+    + '<div class="panel"><div class="panel-title"><h3>Modèles d’emails (utilisés pour Gmail & SMTP)</h3></div>'
+    + d.templates.map(function (t) {
+      return '<div class="panel-title"><h3>' + esc(emailKeyLabel(t.key)) + " <small>(" + esc(t.key) + ')</small></h3><a class="btn sm tpl-gmail" data-key="' + esc(t.key) + '" href="' + esc(buildGmailUrl(userMail, t.subject, t.body)) + '" target="_blank" rel="noopener">Tester dans Gmail ↗</a></div>'
+        + '<label class="field">Objet<input class="email-subject" data-key="' + esc(t.key) + '" value="' + esc(t.subject) + '"></label>'
+        + '<label class="field">Message<textarea class="email-body" data-key="' + esc(t.key) + '">' + esc(t.body) + '</textarea><span class="hint">Variables disponibles : {{number}}, {{total}}, {{subtotal}}, {{shipping}}, {{customer_name}}, {{items}}, {{address}}, {{payment_method}}, {{note}}</span></label>';
+    }).join("")
+    + '<button class="btn lime" id="save-emails">Enregistrer les modèles</button></div>'
+    + '<div class="panel"><div class="panel-title"><h3>Optionnel · Envoi automatique en arrière-plan (SMTP)</h3><div>'
+    + (d.configured ? '<span class="status delivered">SMTP connecté</span>' : '<span class="status pending">Non configuré (facultatif)</span>')
     + ' <button type="button" class="btn sm" id="fill-gmail">Pré-remplir Gmail</button></div></div>'
-    + '<p class="subcell" style="margin:0 0 12px">Avec Gmail, activez la validation en 2 étapes sur votre compte Google puis créez un <b>Mot de passe d’application</b> (16 caractères, sans espaces).</p>'
+    + '<p class="subcell" style="margin:0 0 12px">Facultatif si vous envoyez via le bouton Gmail. Pour l’envoi automatique serveur avec Gmail, utilisez un <b>Mot de passe d’application</b> Google (16 caractères, sans espaces).</p>'
     + '<div class="field-row"><label class="field">Serveur SMTP<input id="smtp-host" value="' + esc(sm.host || "") + '" placeholder="ex. smtp.gmail.com"></label><label class="field">Port (465 SSL ou 587 STARTTLS)<input id="smtp-port" type="number" min="1" max="65535" value="' + esc(sm.port || 465) + '"></label></div>'
     + '<div class="field-row"><label class="field">Email de connexion (SMTP User)<input id="smtp-user" type="email" value="' + esc(sm.user || "") + '" placeholder="ex. boutique@gmail.com"></label><label class="field">Mot de passe d’application SMTP<input id="smtp-pass" type="password" placeholder="' + (sm.password_set ? "Déjà enregistré — laisser vide pour conserver" : "Mot de passe d’application (16 car.)") + '"></label></div>'
     + '<div class="field-row"><label class="field">Email expéditeur<input id="smtp-from" type="email" value="' + esc(sm.from || "") + '" placeholder="ex. boutique@gmail.com"></label><label class="field">Nom affiché<input id="smtp-from-name" value="' + esc(sm.from_name || "ROYAL WEAR") + '"></label></div>'
@@ -994,14 +1108,15 @@ async function emailsPage(c) {
     + '<input id="test-email-to" type="email" value="' + esc(userMail) + '" placeholder="Email de test" style="max-width:250px">'
     + '<button type="button" class="btn dark" id="send-test-email">Envoyer un email de test</button></div>'
     + '<div id="smtp-test-msg" class="subcell" role="status"></div></div>'
-    + '<div class="panel"><div class="panel-title"><h3>Modèles automatiques (reçu, validation, livraison…)</h3></div>'
-    + d.templates.map(function (t) {
-      return '<div class="panel-title"><h3>' + esc(emailKeyLabel(t.key)) + " <small>(" + esc(t.key) + ")</small></h3></div>"
-        + '<label class="field">Objet<input class="email-subject" data-key="' + esc(t.key) + '" value="' + esc(t.subject) + '"></label>'
-        + '<label class="field">Message<textarea class="email-body" data-key="' + esc(t.key) + '">' + esc(t.body) + '</textarea><span class="hint">Variables disponibles : {{number}}, {{total}}, {{subtotal}}, {{shipping}}, {{customer_name}}, {{items}}, {{address}}, {{payment_method}}, {{note}}</span></label>';
-    }).join("")
-    + '<button class="btn lime" id="save-emails">Enregistrer les modèles</button></div>'
-    + '<div class="panel"><div class="panel-title"><h3>Historique des envois d’emails</h3><small>30 DERNIERS</small></div>' + logsHtml + "</div>";
+    + '<div class="panel"><div class="panel-title"><h3>Historique des envois automatiques</h3><small>30 DERNIERS</small></div>' + logsHtml + "</div>";
+
+  $$(".email-subject, .email-body").forEach(function (el) {
+    el.addEventListener("input", function () {
+      var k = el.dataset.key;
+      var a = $('.tpl-gmail[data-key="' + k + '"]');
+      if (a) a.href = buildGmailUrl(userMail, $('.email-subject[data-key="' + k + '"]').value, $('.email-body[data-key="' + k + '"]').value);
+    });
+  });
 
   $("#fill-gmail").onclick = function () {
     $("#smtp-host").value = "smtp.gmail.com";
@@ -1058,6 +1173,7 @@ async function emailsPage(c) {
     });
     try {
       await api("/api/admin/emails", { method: "PUT", body: JSON.stringify({ templates: templates }) });
+      cachedEmailTemplates = null;
       toast("Modèles d’emails enregistrés");
     } catch (e) { toast(e.message); }
   };
