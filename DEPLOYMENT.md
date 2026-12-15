@@ -16,7 +16,8 @@ Aucune valeur secrete ne doit etre commitee. Tout se configure dans le gestionna
 | ROYAL_DB_PATH | ex. /data/royalwear.sqlite |
 | ROYAL_UPLOADS_DIR | ex. /data/uploads |
 | ROYAL_ADMIN_EMAIL / ROYAL_ADMIN_PASSWORD | creation du compte proprietaire au 1er demarrage (12+ car.) ; retirer le mot de passe ensuite |
-| SMTP_HOST, SMTP_PORT=465, SMTP_USER, SMTP_PASSWORD, SMTP_FROM | emails (TLS implicite) |
+| SMTP_HOST, SMTP_PORT=465, SMTP_USER, SMTP_PASSWORD, SMTP_FROM | emails (TLS implicite, facultatif si Gmail 1 clic) |
+| PAYDUNYA_MODE, PAYDUNYA_MASTER_KEY, PAYDUNYA_PRIVATE_KEY, PAYDUNYA_PUBLIC_KEY, PAYDUNYA_TOKEN | paiement Wave via PayDunya (ou configurable dans Admin → Paramètres) |
 | ROYAL_ORDERS_EMAIL | adresse de reception des commandes |
 
 ## Verification apres deploiement

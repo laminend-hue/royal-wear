@@ -34,7 +34,7 @@ function catLabel(c) {
   return { clothing: "Vêtements", watches: "Montres", sneakers: "Sneakers", accessories: "Accessoires" }[c] || c;
 }
 function payMethodLabel(m) {
-  return { cash_on_delivery: "Paiement à la livraison", manual_transfer: "Virement / transfert manuel" }[m] || m;
+  return { paydunya_wave: "Wave (PayDunya)", cash_on_delivery: "Paiement à la livraison", manual_transfer: "Virement / transfert manuel" }[m] || m;
 }
 function payStatusLabel(s) {
   return { unpaid: "Non payée", paid: "Payée / vérifiée", refunded: "Remboursée" }[s] || s;
@@ -1166,7 +1166,7 @@ async function emailsPage(c) {
           .replaceAll("{{customer_name}}", "Aminata Diallo")
           .replaceAll("{{items}}", "• Prada America’s Cup Noir (Noir · 42) × 1 — 75 000 FCFA")
           .replaceAll("{{address}}", "Almadies, Dakar, Sénégal")
-          .replaceAll("{{payment_method}}", "Paiement à la livraison")
+          .replaceAll("{{payment_method}}", "Wave (PayDunya)")
           .replaceAll("{{note}}", "Votre colis sera livré entre 14h et 17h.");
       };
       modal(
@@ -1238,11 +1238,25 @@ async function emailsPage(c) {
 }
 
 async function settingsPage(c) {
-  var d = await api("/api/admin/settings"), s = d.settings || {};
+  var d = await api("/api/admin/settings"), s = d.settings || {}, pd = d.paydunya || {};
   var zones = Array.isArray(s.delivery_zones) ? s.delivery_zones.map(function (z) { return { name: String((z && z.name) || ""), fee_fcfa: Number((z && z.fee_fcfa) || 0) }; }) : [];
-  var pm = Array.isArray(s.payment_methods) && s.payment_methods.length ? s.payment_methods : ["cash_on_delivery"];
+  var ipnUrl = location.origin + "/api/payments/paydunya/ipn";
 
-  c.innerHTML = head("Paramètres boutique", "Identité, livraison, paiements et textes de la boutique.")
+  c.innerHTML = head("Paramètres boutique", "Paiement Wave (PayDunya), identité, livraison et textes de la boutique.")
+    + '<div class="panel"><div class="panel-title"><h3>Paiement en ligne · Wave via PayDunya (unique mode activé)</h3>'
+    + (pd.configured ? '<span class="status delivered">PayDunya Wave actif (' + (pd.mode === "test" ? "Mode Test" : "Production") + ")</span>" : '<span class="status pending">Clés PayDunya à renseigner</span>')
+    + '</div>'
+    + '<p class="subcell" style="margin:0 0 14px">Tous les autres modes de paiement (livraison, carte, transfert manuel) sont supprimés. Collez simplement vos clés depuis votre tableau de bord <b>PayDunya</b> (Application → Clés API) pour activer immédiatement le paiement <b>Wave Sénégal</b>.</p>'
+    + '<div class="field-row"><label class="field">Environnement PayDunya<select id="pd-mode"><option value="live" ' + (pd.mode !== "test" ? "selected" : "") + '>Production (Live · paiements réels)</option><option value="test" ' + (pd.mode === "test" ? "selected" : "") + '>Test / Sandbox (tests sans débit)</option></select></label>'
+    + '<label class="field">Public Key (facultative)<input id="pd-public" value="' + esc(pd.public_key || "") + '" placeholder="live_public_... ou test_public_..."></label></div>'
+    + '<div class="field-row"><label class="field">Master Key (PAYDUNYA-MASTER-KEY)<input id="pd-master" type="password" placeholder="' + (pd.master_key_set ? "Déjà enregistrée — laisser vide pour conserver" : "Collez votre Master Key PayDunya") + '"></label>'
+    + '<label class="field">Private Key (PAYDUNYA-PRIVATE-KEY)<input id="pd-private" type="password" placeholder="' + (pd.private_key_set ? "Déjà enregistrée — laisser vide pour conserver" : "live_private_... ou test_private_...") + '"></label></div>'
+    + '<div class="field-row"><label class="field">Token (PAYDUNYA-TOKEN)<input id="pd-token" type="password" placeholder="' + (pd.token_set ? "Déjà enregistré — laisser vide pour conserver" : "Collez votre Token PayDunya") + '"></label>'
+    + '<label class="field">URL Callback IPN (à coller sur PayDunya si demandé)<input id="pd-ipn" value="' + esc(ipnUrl) + '" readonly></label></div>'
+    + '<div class="toolbar"><button type="button" class="btn lime" id="save-paydunya">Enregistrer les clés PayDunya Wave</button>'
+    + '<button type="button" class="btn" id="copy-ipn">Copier l’URL IPN</button>'
+    + (pd.configured ? '<button type="button" class="btn danger" id="reset-paydunya">Effacer les clés</button>' : "")
+    + '</div></div>'
     + '<div class="panel"><div class="panel-title"><h3>Identité de la boutique</h3></div>'
     + '<div class="field-row"><label class="field">Nom de la boutique<input id="s-brand" value="' + esc(s.brand_name || "ROYAL WEAR — Maison de Luxe · Depuis 2026") + '"></label><label class="field">Email de réception des commandes<input id="s-email" value="' + esc(s.orders_email || "") + '"></label></div>'
     + '<div class="field-row"><label class="field">Email de contact<input id="s-contact" value="' + esc(s.contact_email || "") + '"></label><label class="field">Téléphone / WhatsApp<input id="s-phone" value="' + esc(s.whatsapp || "") + '"></label></div>'
@@ -1250,18 +1264,43 @@ async function settingsPage(c) {
     + '<label class="field">Frais de livraison par défaut · FCFA<input id="s-shipping" type="number" min="0" value="' + esc(s.shipping_fee_fcfa || 0) + '"><span class="hint">Utilisé uniquement si aucune zone de livraison ci-dessous n’est définie.</span></label>'
     + '<div class="field"><div class="panel-title" style="margin-bottom:8px"><h3>Zones de livraison</h3><button type="button" class="btn" id="add-zone">+ Ajouter une zone</button></div><div id="s-zones-list" style="display:grid;gap:8px"></div><span class="hint">Ex. Dakar Plateau, Almadies, Pikine, Rufisque, Hors Dakar…</span></div>'
     + '<label class="field">Conditions générales de vente et livraison<textarea id="s-terms">' + esc(s.terms || "") + "</textarea></label>"
-    + '<div class="field"><span>Modes de paiement activés</span><div style="display:grid;gap:8px;margin-top:4px">'
-    + '<label style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" class="s-pay" value="cash_on_delivery" ' + (pm.includes("cash_on_delivery") ? "checked" : "") + "> Paiement à la livraison (cash_on_delivery)</label>"
-    + '<label style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" class="s-pay" value="manual_transfer" ' + (pm.includes("manual_transfer") ? "checked" : "") + "> Virement / transfert manuel (manual_transfer)</label>"
-    + '</div></div>'
-    + '<label class="field">Instructions de transfert manuel (Wave / Orange Money / RIB)<textarea id="s-pay-inst" placeholder="Ex. Envoyez le règlement au 77 000 00 00 puis confirmez votre commande.">' + esc(s.payment_instructions || "") + "</textarea></label>"
     + '<div class="panel-title" style="margin-top:22px"><h3>Textes de la page d’accueil</h3><small>LAISSER VIDE POUR LE TEXTE PAR DÉFAUT</small></div>'
     + '<div class="field-row"><label class="field">Surtitre héros<input id="s-hero-eye" value="' + esc(s.hero_eyebrow || "") + '" placeholder="SÉLECTION DE GRANDES MAISONS · DAKAR, SÉNÉGAL"></label><label class="field">Sous-titre héros<input id="s-hero-sub" value="' + esc(s.hero_sub || "") + '" placeholder="L’élégance des grandes maisons de luxe."></label></div>'
     + '<div class="field-row"><label class="field">Titre manifeste<input id="s-man-title" value="' + esc(s.manifesto_title || "") + '" placeholder="Portez le luxe avec allure."></label><label class="field">Sous-titre manifeste<input id="s-man-sub" value="' + esc(s.manifesto_sub || "") + '" placeholder="LES PLUS GRANDES MAISONS…"></label></div>'
     + '<label class="field">Titre section Notre univers<input id="s-story-title" value="' + esc(s.story_title || "") + '" placeholder="Ancrés ici. Vus partout."></label>'
     + '<label class="field">Texte section Notre univers<textarea id="s-story-body" placeholder="ROYAL WEAR réunit à Dakar des pièces rares…">' + esc(s.story_body || "") + "</textarea></label>"
-    + '<div class="micro" style="margin-bottom:14px">Transport email : ' + (d.emailConfigured ? "Configuré (SMTP TLS)" : "Non configuré") + " · Boîte commandes : " + (d.orderEmailConfigured ? "Configurée" : "Non configurée") + "</div>"
+    + '<div class="micro" style="margin-bottom:14px">Paiement : Wave (PayDunya · ' + (pd.configured ? (pd.mode === "test" ? "Test" : "Production") : "Clés en attente") + ') · Transport email : ' + (d.emailConfigured ? "Configuré (SMTP TLS)" : "Gmail 1 clic") + "</div>"
     + '<button class="btn lime" id="save-settings">Enregistrer les paramètres</button></div>';
+
+  $("#copy-ipn").onclick = function () {
+    navigator.clipboard?.writeText(ipnUrl).then(function () { toast("URL IPN copiée"); }).catch(function () { toast(ipnUrl); });
+  };
+  $("#save-paydunya").onclick = async function () {
+    try {
+      var res = await api("/api/admin/payments/paydunya", {
+        method: "PUT",
+        body: JSON.stringify({
+          mode: $("#pd-mode").value,
+          public_key: $("#pd-public").value.trim(),
+          master_key: $("#pd-master").value.trim(),
+          private_key: $("#pd-private").value.trim(),
+          token: $("#pd-token").value.trim(),
+        }),
+      });
+      toast(res.configured ? ("PayDunya Wave activé (" + (res.mode === "test" ? "Mode Test" : "Production") + ")") : "Enregistré — renseignez Master Key, Private Key et Token pour activer");
+      settingsPage(c);
+    } catch (e) { toast(e.message); }
+  };
+  if ($("#reset-paydunya")) {
+    $("#reset-paydunya").onclick = async function () {
+      if (!confirm("Effacer les clés API PayDunya enregistrées ?")) return;
+      try {
+        await api("/api/admin/payments/paydunya", { method: "PUT", body: JSON.stringify({ reset: true }) });
+        toast("Clés PayDunya effacées");
+        settingsPage(c);
+      } catch (e) { toast(e.message); }
+    };
+  }
 
   var zBox = $("#s-zones-list");
   function drawZones() {
@@ -1288,8 +1327,6 @@ async function settingsPage(c) {
         if (!Number.isInteger(f) || f < 0) throw Error("Frais invalide pour la zone " + n);
         cleanZones.push({ name: n, fee_fcfa: f });
       });
-      var methods = $$(".s-pay:checked").map(function (el) { return el.value; });
-      if (!methods.length) throw Error("Sélectionnez au moins un mode de paiement.");
       var ship = Number($("#s-shipping").value);
       if (!Number.isInteger(ship) || ship < 0) throw Error("Frais de livraison par défaut invalide.");
       var settings = {
@@ -1302,8 +1339,8 @@ async function settingsPage(c) {
         shipping_fee_fcfa: ship,
         delivery_zones: cleanZones,
         terms: $("#s-terms").value,
-        payment_methods: methods,
-        payment_instructions: $("#s-pay-inst").value,
+        payment_methods: ["paydunya_wave"],
+        payment_instructions: "",
         hero_eyebrow: $("#s-hero-eye").value,
         hero_sub: $("#s-hero-sub").value,
         manifesto_title: $("#s-man-title").value,

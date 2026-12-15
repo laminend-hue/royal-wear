@@ -26,7 +26,8 @@ try {
   const pr = await j("/api/admin/products", { method: "POST", headers: A, body: JSON.stringify({ name: "TEST produit", category: "clothing", price_fcfa: 10000, variants: [{ sku: "TEST-N-M", color: "Noir", size: "M", stock: 2, image_url: "https://example.invalid/a.jpg" }, { sku: "TEST-N-L", color: "Noir", size: "L", stock: 0 }] }) });
   ok(pr.r.status === 201, "produit + variantes crees"); const vs = pr.b.product.variants, vM = vs.find(v => v.sku === "TEST-N-M");
   await j("/api/admin/settings", { method: "PUT", headers: A, body: JSON.stringify({ settings: { shipping_fee_fcfa: 2000 } }) });
-  const order = (qty, key) => j("/api/orders", { method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify({ items: [{ variant_id: vM.id, quantity: qty }], customer: { name: "Client Test", email: "client@example.invalid", phone: "770000000" }, address: { street: "1 rue test", city: "Dakar" }, payment_method: "cash_on_delivery" }) });
+  const order = (qty, key) => j("/api/orders", { method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify({ items: [{ variant_id: vM.id, quantity: qty }], customer: { name: "Client Test", email: "client@example.invalid", phone: "770000000" }, address: { street: "1 rue test", city: "Dakar" }, payment_method: "paydunya_wave" }) });
+  ok((await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "cod-blocked" }, body: JSON.stringify({ items: [{ variant_id: vM.id, quantity: 1 }], customer: { name: "Client Test", email: "client@example.invalid", phone: "770000000" }, address: { street: "1 rue test", city: "Dakar" }, payment_method: "cash_on_delivery" }) })).r.status === 400, "cash_on_delivery refuse (seul PayDunya Wave accepte)");
   ok((await order(3, "k0")).r.status === 409, "stock insuffisant refuse");
   const o1 = await order(2, "k1"); ok(o1.r.status === 201 && o1.b.order.total_fcfa === 22000, "commande creee, total = 2x10000 + 2000 livraison");
   ok((await order(2, "k1")).b?.duplicate === true, "idempotence (pas de doublon)");
@@ -72,12 +73,12 @@ try {
   ok(inact.r.status === 201 && !(await j("/api/store/products")).b.products.some(p => p.name === "Brouillon"), "produit inactif cree reste masque de la boutique");
   ok(!!(await j("/api/admin/overview", { headers: A })).b.latest[0]?.id, "overview.latest inclut id commande");
   await j("/api/admin/settings", { method: "PUT", headers: A, body: JSON.stringify({ settings: { delivery_zones: [{ name: "Dakar Plateau", fee_fcfa: 1500 }, { name: "Almadies", fee_fcfa: 3000 }] } }) });
-  const badZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-bad" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z", email: "z@example.invalid", phone: "771112233" }, address: { street: "Rue 1", city: "Dakar", zone: "Inconnue" }, payment_method: "cash_on_delivery" }) });
+  const badZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-bad" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z", email: "z@example.invalid", phone: "771112233" }, address: { street: "Rue 1", city: "Dakar", zone: "Inconnue" }, payment_method: "paydunya_wave" }) });
   ok(badZone.r.status === 400, "zone de livraison invalide refusee");
-  const okZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-ok" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z", email: "z@example.invalid", phone: "771112233" }, address: { street: "Rue 1", city: "Dakar", zone: "Almadies" }, payment_method: "cash_on_delivery" }) });
+  const okZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-ok" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z", email: "z@example.invalid", phone: "771112233" }, address: { street: "Rue 1", city: "Dakar", zone: "Almadies" }, payment_method: "paydunya_wave" }) });
   ok(okZone.r.status === 201 && okZone.b.order.total_fcfa === 15000 + 3000, "zone de livraison applique son tarif");
   await j("/api/admin/settings", { method: "PUT", headers: A, body: JSON.stringify({ settings: { delivery_zones: [], shipping_fee_fcfa: 2500 } }) });
-  const fallbackZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-fb" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z2", email: "z2@example.invalid", phone: "771112234" }, address: { street: "Rue 2", city: "Dakar" }, payment_method: "cash_on_delivery" }) });
+  const fallbackZone = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "zone-fb" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Z2", email: "z2@example.invalid", phone: "771112234" }, address: { street: "Rue 2", city: "Dakar" }, payment_method: "paydunya_wave" }) });
   ok(fallbackZone.r.status === 201 && fallbackZone.b.order.total_fcfa === 15000 + 2500, "sans zone, fallback sur shipping_fee_fcfa");
   const ev = (body) => j("/api/analytics/event", { method: "POST", body: JSON.stringify(body) });
   ok((await ev({ visitor_id: "x", type: "page_view" })).r.status === 400, "evenement analytics visitor_id invalide refuse");
@@ -89,7 +90,7 @@ try {
   await ev({ visitor_id: "visitor-beta-0002", type: "page_view" });
   await ev({ visitor_id: "visitor-beta-0002", type: "product_view", product_id: mp.b.product.id });
   await ev({ visitor_id: "visitor-beta-0002", type: "add_to_cart", product_id: mp.b.product.id, cart: [{ variant_id: noir.id, quantity: 1 }] });
-  const ordBeta = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "beta-1" }, body: JSON.stringify({ visitor_id: "visitor-beta-0002", items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Beta", email: "beta@example.invalid", phone: "772223344" }, address: { street: "Rue B", city: "Dakar" }, payment_method: "cash_on_delivery" }) });
+  const ordBeta = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "beta-1" }, body: JSON.stringify({ visitor_id: "visitor-beta-0002", items: [{ variant_id: noir.id, quantity: 1 }], customer: { name: "Beta", email: "beta@example.invalid", phone: "772223344" }, address: { street: "Rue B", city: "Dakar" }, payment_method: "paydunya_wave" }) });
   ok(ordBeta.r.status === 201, "commande visiteur beta enregistree");
   await ev({ visitor_id: "visitor-gamma-0003", type: "page_view" });
   await ev({ visitor_id: "visitor-gamma-0003", type: "add_to_cart", product_id: mp.b.product.id, cart: [{ variant_id: noir.id, quantity: 1 }] });
@@ -151,6 +152,11 @@ try {
   const resendRes = await j("/api/admin/orders/" + anyOrd.id + "/resend-email", { method: "POST", headers: A2, body: "{}" });
   const ordLogs = (await j("/api/admin/orders/" + anyOrd.id, { headers: A2 })).b.order.email_logs;
   ok(resendRes.r.status === 502 && Array.isArray(ordLogs) && ordLogs.length >= 2, "resend-email trace chaque tentative dans email_logs");
+  const savePd = await j("/api/admin/payments/paydunya", { method: "PUT", headers: A2, body: JSON.stringify({ mode: "test", master_key: "mk_test_123", private_key: "pk_test_456", public_key: "pub_test_789", token: "tok_test_000" }) });
+  const setAfterPd = await j("/api/admin/settings", { headers: A2 });
+  ok(savePd.r.status === 200 && savePd.b.configured === true && setAfterPd.b.paydunya.master_key_set === true && !setAfterPd.b.settings.paydunya_master_key && !setAfterPd.b.settings.paydunya_private_key && !setAfterPd.b.settings.paydunya_token, "PayDunya Wave sauvegarde sans exposer les cles secretes");
+  const badIpn = await fetch(base + "/api/payments/paydunya/ipn", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "data%5Bhash%5D=invalid&data%5Binvoice%5D%5Btoken%5D=abc" });
+  ok(badIpn.status === 401, "IPN PayDunya avec signature invalide refuse (401)");
 } catch (e) { console.error(e); fails++; }
 srv.kill(); await new Promise(r => setTimeout(r, 500)); fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `${fails} ECHEC(S)` : "TOUT OK"); process.exit(fails ? 1 : 0);

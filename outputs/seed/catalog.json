@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-13T21:17:25.376Z",
+  "exported_at": "2026-12-15T00:11:18.054Z",
   "products": [
     {
       "id": "c0a676d8-af7c-427c-963b-e447d945abb9",
@@ -232,7 +232,7 @@
           "sku": "RW-LV-ZIP-BM-XL",
           "color": "Bleu Marine",
           "size": "XL",
-          "stock": 5,
+          "stock": 4,
           "price_fcfa": 100000,
           "image_url": "/uploads/4007b86c-caff-461a-bf3d-ebb6cd658c0e.jpg",
           "gallery": [
@@ -1251,8 +1251,7 @@
     "orders_email": "",
     "payment_instructions": "",
     "payment_methods": [
-      "cash_on_delivery",
-      "manual_transfer"
+      "paydunya_wave"
     ],
     "shipping_fee_fcfa": 0,
     "story_body": "",
