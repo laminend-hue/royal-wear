@@ -34,7 +34,7 @@ function catLabel(c) {
   return { clothing: "Vêtements", watches: "Montres", sneakers: "Sneakers", accessories: "Accessoires" }[c] || c;
 }
 function payMethodLabel(m) {
-  return { paydunya_wave: "Wave (PayDunya)", cash_on_delivery: "Paiement à la livraison", manual_transfer: "Virement / transfert manuel" }[m] || m;
+  return { dexpay_wave: "Wave (DexPay)", dexpay_orange_money: "Orange Money (DexPay)", dexpay_card: "Carte bancaire (DexPay)", paydunya_wave: "Wave", cash_on_delivery: "Paiement à la livraison", manual_transfer: "Virement / transfert manuel" }[m] || m;
 }
 function payStatusLabel(s) {
   return { unpaid: "Non payée", paid: "Payée / vérifiée", refunded: "Remboursée" }[s] || s;
@@ -1166,7 +1166,7 @@ async function emailsPage(c) {
           .replaceAll("{{customer_name}}", "Aminata Diallo")
           .replaceAll("{{items}}", "• Prada America’s Cup Noir (Noir · 42) × 1 — 75 000 FCFA")
           .replaceAll("{{address}}", "Almadies, Dakar, Sénégal")
-          .replaceAll("{{payment_method}}", "Wave (PayDunya)")
+          .replaceAll("{{payment_method}}", "Wave (DexPay)")
           .replaceAll("{{note}}", "Votre colis sera livré entre 14h et 17h.");
       };
       modal(
@@ -1238,24 +1238,23 @@ async function emailsPage(c) {
 }
 
 async function settingsPage(c) {
-  var d = await api("/api/admin/settings"), s = d.settings || {}, pd = d.paydunya || {};
+  var d = await api("/api/admin/settings"), s = d.settings || {}, dx = d.dexpay || {};
   var zones = Array.isArray(s.delivery_zones) ? s.delivery_zones.map(function (z) { return { name: String((z && z.name) || ""), fee_fcfa: Number((z && z.fee_fcfa) || 0) }; }) : [];
-  var ipnUrl = location.origin + "/api/payments/paydunya/ipn";
+  var webhookUrl = location.origin + "/api/payments/dexpay/webhook";
 
-  c.innerHTML = head("Paramètres boutique", "Paiement Wave (PayDunya), identité, livraison et textes de la boutique.")
-    + '<div class="panel"><div class="panel-title"><h3>Paiement en ligne · Wave via PayDunya (unique mode activé)</h3>'
-    + (pd.configured ? '<span class="status delivered">PayDunya Wave actif (' + (pd.mode === "test" ? "Mode Test" : "Production") + ")</span>" : '<span class="status pending">Clés PayDunya à renseigner</span>')
+  c.innerHTML = head("Paramètres boutique", "Paiement DexPay (Wave, Orange Money, Carte bancaire), identité, livraison et textes.")
+    + '<div class="panel"><div class="panel-title"><h3>Paiement en ligne · DexPay (Wave, Orange Money & Carte bancaire)</h3>'
+    + (dx.configured ? '<span class="status delivered">DexPay actif (' + (dx.mode === "test" ? "Mode Test" : "Production") + ")</span>" : '<span class="status pending">Clés DexPay à renseigner</span>')
     + '</div>'
-    + '<p class="subcell" style="margin:0 0 14px">Tous les autres modes de paiement (livraison, carte, transfert manuel) sont supprimés. Collez simplement vos clés depuis votre tableau de bord <b>PayDunya</b> (Application → Clés API) pour activer immédiatement le paiement <b>Wave Sénégal</b>.</p>'
-    + '<div class="field-row"><label class="field">Environnement PayDunya<select id="pd-mode"><option value="live" ' + (pd.mode !== "test" ? "selected" : "") + '>Production (Live · paiements réels)</option><option value="test" ' + (pd.mode === "test" ? "selected" : "") + '>Test / Sandbox (tests sans débit)</option></select></label>'
-    + '<label class="field">Public Key (facultative)<input id="pd-public" value="' + esc(pd.public_key || "") + '" placeholder="live_public_... ou test_public_..."></label></div>'
-    + '<div class="field-row"><label class="field">Master Key (PAYDUNYA-MASTER-KEY)<input id="pd-master" type="password" placeholder="' + (pd.master_key_set ? "Déjà enregistrée — laisser vide pour conserver" : "Collez votre Master Key PayDunya") + '"></label>'
-    + '<label class="field">Private Key (PAYDUNYA-PRIVATE-KEY)<input id="pd-private" type="password" placeholder="' + (pd.private_key_set ? "Déjà enregistrée — laisser vide pour conserver" : "live_private_... ou test_private_...") + '"></label></div>'
-    + '<div class="field-row"><label class="field">Token (PAYDUNYA-TOKEN)<input id="pd-token" type="password" placeholder="' + (pd.token_set ? "Déjà enregistré — laisser vide pour conserver" : "Collez votre Token PayDunya") + '"></label>'
-    + '<label class="field">URL Callback IPN (à coller sur PayDunya si demandé)<input id="pd-ipn" value="' + esc(ipnUrl) + '" readonly></label></div>'
-    + '<div class="toolbar"><button type="button" class="btn lime" id="save-paydunya">Enregistrer les clés PayDunya Wave</button>'
-    + '<button type="button" class="btn" id="copy-ipn">Copier l’URL IPN</button>'
-    + (pd.configured ? '<button type="button" class="btn danger" id="reset-paydunya">Effacer les clés</button>' : "")
+    + '<p class="subcell" style="margin:0 0 14px">Moyens de paiement activés sur la boutique : <b>Wave</b>, <b>Orange Money</b> et <b>Carte bancaire (Visa / Mastercard)</b> via <b>DexPay</b>. Collez simplement vos clés depuis votre tableau de bord DexPay.</p>'
+    + '<div class="field-row"><label class="field">Environnement DexPay<select id="dx-mode"><option value="live" ' + (dx.mode !== "test" ? "selected" : "") + '>Production (Live · api.dexpay.africa)</option><option value="test" ' + (dx.mode === "test" ? "selected" : "") + '>Test / Sandbox (api-sandbox.dexpay.africa)</option></select></label>'
+    + '<label class="field">API Key (X-API-Key)<input id="dx-key" type="password" placeholder="' + (dx.api_key_set ? "Déjà enregistrée — laisser vide pour conserver" : "Collez votre API Key DexPay") + '"></label></div>'
+    + '<div class="field-row"><label class="field">API Secret (X-API-Secret)<input id="dx-secret" type="password" placeholder="' + (dx.api_secret_set ? "Déjà enregistrée — laisser vide pour conserver" : "Collez votre API Secret DexPay") + '"></label>'
+    + '<label class="field">Webhook Secret (signature HMAC-SHA256)<input id="dx-wh-secret" type="password" placeholder="' + (dx.webhook_secret_set ? "Déjà enregistré — laisser vide pour conserver" : "Secret Webhook DexPay (optionnel si identique à API Secret)") + '"></label></div>'
+    + '<label class="field">URL Webhook (à coller dans votre tableau de bord DexPay)<input id="dx-wh-url" value="' + esc(webhookUrl) + '" readonly></label>'
+    + '<div class="toolbar"><button type="button" class="btn lime" id="save-dexpay">Enregistrer les clés DexPay</button>'
+    + '<button type="button" class="btn" id="copy-wh">Copier l’URL Webhook</button>'
+    + (dx.configured ? '<button type="button" class="btn danger" id="reset-dexpay">Effacer les clés</button>' : "")
     + '</div></div>'
     + '<div class="panel"><div class="panel-title"><h3>Identité de la boutique</h3></div>'
     + '<div class="field-row"><label class="field">Nom de la boutique<input id="s-brand" value="' + esc(s.brand_name || "ROYAL WEAR — Maison de Luxe · Depuis 2026") + '"></label><label class="field">Email de réception des commandes<input id="s-email" value="' + esc(s.orders_email || "") + '"></label></div>'
@@ -1269,34 +1268,33 @@ async function settingsPage(c) {
     + '<div class="field-row"><label class="field">Titre manifeste<input id="s-man-title" value="' + esc(s.manifesto_title || "") + '" placeholder="Portez le luxe avec allure."></label><label class="field">Sous-titre manifeste<input id="s-man-sub" value="' + esc(s.manifesto_sub || "") + '" placeholder="LES PLUS GRANDES MAISONS…"></label></div>'
     + '<label class="field">Titre section Notre univers<input id="s-story-title" value="' + esc(s.story_title || "") + '" placeholder="Ancrés ici. Vus partout."></label>'
     + '<label class="field">Texte section Notre univers<textarea id="s-story-body" placeholder="ROYAL WEAR réunit à Dakar des pièces rares…">' + esc(s.story_body || "") + "</textarea></label>"
-    + '<div class="micro" style="margin-bottom:14px">Paiement : Wave (PayDunya · ' + (pd.configured ? (pd.mode === "test" ? "Test" : "Production") : "Clés en attente") + ') · Transport email : ' + (d.emailConfigured ? "Configuré (SMTP TLS)" : "Gmail 1 clic") + "</div>"
+    + '<div class="micro" style="margin-bottom:14px">Paiement : DexPay (Wave · Orange Money · Carte · ' + (dx.configured ? (dx.mode === "test" ? "Test" : "Production") : "Clés en attente") + ') · Transport email : ' + (d.emailConfigured ? "Configuré (SMTP TLS)" : "Gmail 1 clic") + "</div>"
     + '<button class="btn lime" id="save-settings">Enregistrer les paramètres</button></div>';
 
-  $("#copy-ipn").onclick = function () {
-    navigator.clipboard?.writeText(ipnUrl).then(function () { toast("URL IPN copiée"); }).catch(function () { toast(ipnUrl); });
+  $("#copy-wh").onclick = function () {
+    navigator.clipboard?.writeText(webhookUrl).then(function () { toast("URL Webhook copiée"); }).catch(function () { toast(webhookUrl); });
   };
-  $("#save-paydunya").onclick = async function () {
+  $("#save-dexpay").onclick = async function () {
     try {
-      var res = await api("/api/admin/payments/paydunya", {
+      var res = await api("/api/admin/payments/dexpay", {
         method: "PUT",
         body: JSON.stringify({
-          mode: $("#pd-mode").value,
-          public_key: $("#pd-public").value.trim(),
-          master_key: $("#pd-master").value.trim(),
-          private_key: $("#pd-private").value.trim(),
-          token: $("#pd-token").value.trim(),
+          mode: $("#dx-mode").value,
+          api_key: $("#dx-key").value.trim(),
+          api_secret: $("#dx-secret").value.trim(),
+          webhook_secret: $("#dx-wh-secret").value.trim(),
         }),
       });
-      toast(res.configured ? ("PayDunya Wave activé (" + (res.mode === "test" ? "Mode Test" : "Production") + ")") : "Enregistré — renseignez Master Key, Private Key et Token pour activer");
+      toast(res.configured ? ("DexPay activé (" + (res.mode === "test" ? "Mode Test" : "Production") + ")") : "Enregistré — renseignez API Key et API Secret pour activer");
       settingsPage(c);
     } catch (e) { toast(e.message); }
   };
-  if ($("#reset-paydunya")) {
-    $("#reset-paydunya").onclick = async function () {
-      if (!confirm("Effacer les clés API PayDunya enregistrées ?")) return;
+  if ($("#reset-dexpay")) {
+    $("#reset-dexpay").onclick = async function () {
+      if (!confirm("Effacer les clés API DexPay enregistrées ?")) return;
       try {
-        await api("/api/admin/payments/paydunya", { method: "PUT", body: JSON.stringify({ reset: true }) });
-        toast("Clés PayDunya effacées");
+        await api("/api/admin/payments/dexpay", { method: "PUT", body: JSON.stringify({ reset: true }) });
+        toast("Clés DexPay effacées");
         settingsPage(c);
       } catch (e) { toast(e.message); }
     };
@@ -1339,7 +1337,7 @@ async function settingsPage(c) {
         shipping_fee_fcfa: ship,
         delivery_zones: cleanZones,
         terms: $("#s-terms").value,
-        payment_methods: ["paydunya_wave"],
+        payment_methods: ["dexpay_wave", "dexpay_orange_money", "dexpay_card"],
         payment_instructions: "",
         hero_eyebrow: $("#s-hero-eye").value,
         hero_sub: $("#s-hero-sub").value,

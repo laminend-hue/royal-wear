@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-15T00:11:18.054Z",
+  "exported_at": "2026-12-16T01:26:54.760Z",
   "products": [
     {
       "id": "c0a676d8-af7c-427c-963b-e447d945abb9",
@@ -1251,7 +1251,9 @@
     "orders_email": "",
     "payment_instructions": "",
     "payment_methods": [
-      "paydunya_wave"
+      "dexpay_wave",
+      "dexpay_orange_money",
+      "dexpay_card"
     ],
     "shipping_fee_fcfa": 0,
     "story_body": "",
