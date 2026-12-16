@@ -62,7 +62,7 @@ try {
   const noir = sp.variants.find(v => v.sku === "M-BLK-40"), blanc = sp.variants.find(v => v.sku === "M-WHT-40");
   ok(noir.gallery.length === 2 && blanc.gallery.length === 1 && noir.gallery[0] !== blanc.gallery[0], "boutique: galerie differente par couleur");
   ok(noir.unit_price_fcfa === 15000, "boutique: prix promo applique");
-  const op = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "promo1" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 2 }], customer: { name: "C", email: "c@example.invalid", phone: "1" }, address: { street: "s", city: "Dakar" } }) });
+  const op = await j("/api/orders", { method: "POST", headers: { "Idempotency-Key": "promo1" }, body: JSON.stringify({ items: [{ variant_id: noir.id, quantity: 2 }], customer: { name: "C", email: "c@example.invalid", phone: "770000001" }, address: { street: "s", city: "Dakar" }, payment_method: "dexpay_wave", payment_details: { phone: "771234567" } }) });
   ok(op.b.order.total_fcfa === 30000 + 2000, "commande: prix promo + livraison");
   const upd = await j("/api/admin/products/" + mp.b.product.id, { method: "PUT", headers: A, body: JSON.stringify({ name: "TEST multi", category: "sneakers", price_fcfa: 20000, promo_fcfa: 15000, active: true, variants: [{ sku: "M-BLK-40", color: "Noir", size: "40", stock: 9, image_url: u1.url, gallery: [u1.url] }] }) });
   const sp2 = (await j("/api/store/products")).b.products.find(p => p.name === "TEST multi");

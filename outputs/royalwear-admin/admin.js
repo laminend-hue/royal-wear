@@ -603,7 +603,7 @@ async function showOrder(id) {
     var x = modal(
       '<div class="modal-head"><div><div class="eyebrow2">COMMANDE / ' + esc(o.number) + "</div><h2>" + esc(o.customer_name) + '</h2></div><button class="modal-close">×</button></div>'
       + '<div class="field-row"><div><b>' + esc(o.customer_email) + '</b><span class="subcell">' + esc(o.customer_phone) + "</span><p>" + esc(addr || "—") + "</p></div>"
-      + "<div>" + badge(o.status) + "<p>" + new Date(o.created_at).toLocaleString("fr-FR") + "</p><p>Paiement · " + esc(payMethodLabel(o.payment_method)) + " / " + esc(payStatusLabel(o.payment_status)) + "</p></div></div>"
+      + "<div>" + badge(o.status) + "<p>" + new Date(o.created_at).toLocaleString("fr-FR") + "</p><p>Paiement · " + esc(payMethodLabel(o.payment_method)) + " / " + esc(payStatusLabel(o.payment_status)) + (o.payment_phone ? " · N° débit : " + esc(o.payment_phone) : "") + "</p></div></div>"
       + '<div class="panel-title"><h3>Articles</h3><b>' + money(o.total_fcfa) + '</b></div><div class="order-items">'
       + o.items.map(function (i) {
         return '<div class="order-line order-item-line">' + (i.image_url ? '<img class="order-item-photo" src="' + esc(i.image_url) + '" alt="' + esc(i.product_name) + '">' : '<div class="order-item-photo empty-photo">RW</div>') + '<span class="order-item-copy"><b>' + esc(i.product_name) + '</b><small class="subcell">' + esc(i.color) + " · " + esc(i.size || "Unique") + " × " + i.quantity + " · SKU " + esc(i.sku) + '</small><small class="subcell">' + money(i.unit_price_fcfa) + " chaque</small></span><b>" + money(i.line_total_fcfa) + "</b></div>";
